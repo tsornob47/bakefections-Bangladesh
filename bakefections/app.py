@@ -1,0 +1,90 @@
+"""Bakefections BD - bakery website (Flask). Edit the SHOP, MENU and GALLERY data below."""
+from urllib.parse import quote
+from flask import Flask, render_template
+
+# Vercel serves everything in /public from its CDN; Flask serves it locally with the same URLs.
+app = Flask(__name__, static_folder="public", static_url_path="")
+
+SHOP = {
+    "name": "Bakefections BD",
+    "tagline": "Cakes baked fresh, made for your moments.",
+    # >>> PUT YOUR REAL DETAILS HERE <<<
+    "address": "House 12, Road 5, Dhanmondi, Dhaka 1209, Bangladesh",
+    "phone": "+8801700000000",
+    "whatsapp_number": "8801700000000",          # country code + number, no + or spaces
+    "facebook": "https://www.facebook.com/Bakefectionsbd",
+    "instagram": "https://www.instagram.com/your-handle",
+    "hours": "Every day, 10:00 am to 9:00 pm",
+}
+
+# Prices are in BDT (Taka). Source: the Bakefections BD price list.
+def _i(name, price, desc=""):
+    return {"name": name, "price": price, "desc": desc}
+
+MENU = [
+    {"cat": "Pastry Cakes", "unit": "per pound",
+     "note": "Full fondant cake: add ৳400 per pound, and extra fondant costs more. Customization, tall cakes, 2, 3 and 4 tier cakes and extra cake toppers are charged extra.",
+     "items": [
+        _i("Vanilla Cake", "1,000"), _i("Chocolate Cake", "1,050"), _i("Oreo Cake", "1,150"),
+        _i("Black Forest", "1,250"), _i("White Forest", "1,250"),
+        _i("Red Velvet Cake", "1,200 / 1,500", "Price depends on the frosting"),
+        _i("Lemon Cake", "1,000"), _i("Mango Cake", "1,000"), _i("Orange Cake", "1,000"),
+        _i("Strawberry Cake", "1,000"), _i("Blueberry Cake", "1,000"), _i("Butterscotch Cake", "1,150"),
+        _i("Apple Cake", "1,000"), _i("Mocha Cake", "1,100"), _i("Pineapple Cake", "1,000"),
+        _i("Dark Chocolate Mud Cake", "1,400"), _i("White Chocolate Mud Cake", "1,400"),
+        _i("Caramel Cake", "1,000"), _i("Pistachio Cake", "1,400"),
+        _i("Rainbow Layered Cake", "2,000", "Minimum order: 2 pounds"),
+     ]},
+    {"cat": "Bento Cakes",
+     "note": "Prices vary for premium flavours and customization.",
+     "items": [
+        _i("Basic Bento Cake", "500", "Starting price, chocolate or vanilla"),
+        _i("Bento Combo 1", "850", "1 bento cake and 2 cupcakes"),
+        _i("Bento Combo 2", "880", "1 bento cake and 2 small heart piñata"),
+        _i("Bento Combo 3", "880", "1 bento cake and 2 cakesicles"),
+        _i("Bento Combo Box 4 (Large)", "1,800", "8 cupcakes and 1 bento cake"),
+        _i("Bento Combo Box 5 (Large)", "2,000", "8 small heart piñata and 1 bento cake"),
+        _i("Bento Combo Box 6 (Large)", "2,050", "8 cakesicles and 1 bento cake"),
+        _i("Bento Special Box", "2,200", "2 cakesicles, 2 cupcakes, 2 heart piñata and 1 bento cake"),
+     ]},
+    {"cat": "Cupcakes",
+     "note": "If fondant or extra frosting is added, the price varies with the design.",
+     "items": [_i("Vanilla Cupcakes", "650", "6 pieces"), _i("Chocolate Cupcakes", "700", "6 pieces"),
+               _i("Red Velvet Cupcakes", "800", "6 pieces")]},
+    {"cat": "Tub Cake",
+     "note": "If fondant or extra frosting is added, the price varies with the design.",
+     "items": [_i("Vanilla Tub Cake", "650", "6 pieces"), _i("Chocolate Tub Cake", "700", "6 pieces")]},
+    {"cat": "Donuts", "items": [
+        _i("Assorted Mini Donut Box", "800", "12 pieces"),
+        _i("Assorted Large Donut Box", "1,000", "6 pieces"),
+    ]},
+    {"cat": "Glass Cakes", "items": [
+        _i("Red Velvet", "150"), _i("Vanilla Dream", "130"), _i("Orange Creamsicle", "140"),
+        _i("Lemon Blast", "140"), _i("Strawberry Drizzle", "140"), _i("Chocolate Truffle", "160"),
+        _i("Mangolicious", "140"),
+     ]},
+    {"cat": "Piñata & Cakesicles", "items": [
+        _i("Large Piñata", "1,800"),
+        _i("Small Heart Piñata", "100", "Per piece, minimum order 4 pieces"),
+        _i("Cakesicle", "120", "Per piece, minimum order 4 pieces"),
+     ]},
+]
+
+# Drop photos into public/images/ with these file names. Missing files show an orange placeholder.
+GALLERY = [
+    {"file": "cake1.jpg", "title": "Floral drip cake"},
+    {"file": "cake2.jpg", "title": "Butterfly cake"},
+    {"file": "cake3.jpg", "title": "Unicorn rainbow cake"},
+    {"file": "cake4.jpg", "title": "Minimalist cake for couples"},
+]
+
+
+@app.route("/")
+def home():
+    map_src = f"https://www.google.com/maps?q={quote(SHOP['address'])}&output=embed"
+    wa_link = f"https://wa.me/{SHOP['whatsapp_number']}?text={quote('Hi Bakefections BD, I would like to order a cake.')}"
+    return render_template("index.html", shop=SHOP, menu=MENU, gallery=GALLERY, map_src=map_src, wa_link=wa_link)
+
+
+if __name__ == "__main__":
+    app.run(debug=True)
