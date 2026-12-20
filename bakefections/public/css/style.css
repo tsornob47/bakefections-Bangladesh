@@ -243,3 +243,49 @@ nav a.on{color:var(--or-d);box-shadow:inset 0 -3px 0 var(--or)}
 .hero-wrap.has-video .hero p{color:rgba(255,255,255,.92)}
 .hero-wrap.has-video .btn.ghost{color:var(--w);border-color:var(--w)}
 .hero-wrap.has-video .btn.ghost:hover{background:rgba(255,255,255,.18)}
+
+/* hero video: never display:none (phones will not load it), fade in instead */
+.hero-video,.hero-shade{display:block;opacity:0;transition:opacity .6s}
+.hero-wrap.has-video .hero-video,.hero-wrap.has-video .hero-shade{opacity:1}
+
+/* header: cart in the top right corner */
+.hdr-right{display:flex;align-items:center;gap:2px;order:2}
+.cart-btn{position:relative;background:none;border:0;padding:8px;cursor:pointer;color:var(--or-d);display:grid;place-items:center}
+.cart-btn svg{width:28px;height:28px}
+.cart-count{position:absolute;top:0;right:-2px;min-width:20px;height:20px;border-radius:99px;background:var(--or);color:var(--w);font:700 .75rem/20px var(--sans);text-align:center;padding:0 5px}
+.cart-count[hidden],.cnt[hidden]{display:none}
+.cnt{display:inline-block;min-width:20px;height:20px;border-radius:99px;background:var(--or);color:var(--w);font:700 .75rem/20px var(--sans);text-align:center;padding:0 5px;margin-left:4px}
+@media(min-width:1024px){.hdr-right{order:0;margin-left:10px}}
+@media(min-width:1024px) and (max-width:1199px){nav{gap:14px}.search{flex-basis:170px;margin-left:16px}}
+
+/* menu card: heart on the photo, price + Add to cart, Order now */
+.item .body{grid-template-areas:"info info" "price cart" "order order"}
+.item .add-cart{grid-area:cart;justify-self:end;background:var(--or);color:var(--w);border:2px solid var(--or);font:700 .8rem var(--sans);padding:7px 11px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:background .15s}
+.item .add-cart:hover{background:var(--or-d);border-color:var(--or-d)}
+.item .order{grid-area:order;justify-self:stretch;text-align:center;background:transparent;color:var(--or-d)}
+.item .order:hover{background:var(--or-l);border-color:var(--or)}
+@media(min-width:1024px){.item .body{grid-template-areas:"info info" "price cart" "order order";row-gap:8px}.item .order{align-self:stretch}}
+.pic .wish{position:absolute;right:10px;bottom:10px;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.96);color:#E0245E;display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25);padding:0}
+.pic .wish svg{width:22px;height:22px}
+.pic .wish[aria-pressed="true"] svg path{fill:#E0245E}
+.wish-actions{margin-bottom:20px}
+
+/* cart drawer + toast */
+.drawer{margin:0 0 0 auto;width:min(420px,100%);max-width:100%;height:100dvh;max-height:100dvh;border:0;padding:0;background:var(--w);color:var(--ink);box-shadow:-8px 0 30px rgba(0,0,0,.25)}
+.drawer::backdrop{background:rgba(43,26,18,.6)}
+.drawer-in{display:flex;flex-direction:column;height:100%;padding:18px 20px;overflow-y:auto}
+.drawer-in header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.drawer-in h2{font-size:1.5rem;color:var(--or-d)}
+.drawer .close{position:static}
+#cart-list{list-style:none;padding:0;display:grid;gap:10px}
+#cart-list li{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:12px;border:1px solid var(--or-l);border-radius:12px}
+.ci{display:grid;gap:2px}.ci small{color:var(--mute)}.ci span{color:var(--or-d);font-weight:700}
+.qty{display:flex;align-items:center;gap:8px}
+.qty button,.rm{width:30px;height:30px;border-radius:50%;border:1px solid var(--or);background:var(--w);color:var(--or-d);font-size:1.1rem;line-height:1;cursor:pointer;padding:0}
+.rm{border:0;font-size:1.5rem;color:var(--mute)}
+#cart-foot{margin-top:auto;padding-top:16px;display:grid;gap:10px;position:sticky;bottom:0;background:var(--w)}
+.total{display:flex;justify-content:space-between;font-size:1.15rem}
+.link{background:none;border:0;color:var(--mute);text-decoration:underline;cursor:pointer;font:inherit}
+#cart-foot .btn{text-align:center}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--w);padding:12px 18px;border-radius:999px;z-index:100;font-weight:700;max-width:90vw;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+#toast[hidden]{display:none}

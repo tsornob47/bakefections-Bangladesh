@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}My Wishlist | {{ shop.name }}{% endblock %}
+{% block content %}
+  <section class="sec">
+    <h1>My Wishlist</h1>
+    <p id="wish-empty" class="note" hidden>Your wishlist is empty. Tap the heart on any cake in the <a href="/#menu"><b>menu</b></a> to save it here.</p>
+    <p class="wish-actions"><button class="btn" type="button" id="wish-all" hidden>Add all to cart</button></p>
+    <div class="menu-grid" id="wish-grid"></div>
+  </section>
+{% endblock %}

@@ -134,16 +134,127 @@ if (vt) {
   window.addEventListener('resize', upd); window.addEventListener('load', upd); upd();
 }
 
-// Hero background video (only used when the file exists; skipped for reduced motion / data saver)
+// Hero background video: works on phones and tablets (muted + inline, never display:none, poster fallback)
 const hv = document.querySelector('.hero-video');
 if (hv) {
   const wrap = hv.parentElement;
-  const skip = matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection && navigator.connection.saveData);
-  if (skip) hv.remove();
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection && navigator.connection.saveData);
+  hv.muted = true; hv.defaultMuted = true; hv.setAttribute('playsinline', ''); hv.setAttribute('webkit-playsinline', '');
+  const show = () => wrap.classList.add('has-video');
+  ['loadedmetadata', 'loadeddata', 'canplay', 'playing'].forEach(ev => hv.addEventListener(ev, show, { once: true }));
+  hv.querySelector('source').addEventListener('error', () => hv.remove());   // no video file: normal layout
+  if (calm) { hv.removeAttribute('autoplay'); hv.pause(); }                  // poster picture only
   else {
-    hv.addEventListener('canplay', () => { wrap.classList.add('has-video'); hv.play().catch(() => {}); }, { once: true });
-    hv.querySelector('source').addEventListener('error', () => hv.remove());
+    const tryPlay = () => { const p = hv.play(); if (p && p.catch) p.catch(() => {}); };
+    tryPlay();
+    ['touchstart', 'click', 'scroll'].forEach(ev => window.addEventListener(ev, () => { if (hv.paused) tryPlay(); }, { once: true, passive: true }));
   }
 }
+
+// ===== Cart + wishlist (kept in this visitor's browser) =====
+(function () {
+  const LS = { get(k) { try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch (e) { return []; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fmt = n => '৳' + Math.round(n).toLocaleString('en-US');
+  const dlg = document.getElementById('cart'), toastEl = document.getElementById('toast');
+  const cart = () => LS.get('bk_cart'), wish = () => LS.get('bk_wish');
+  const dataOf = el => ({ slug: el.dataset.slug, name: el.dataset.name, price: el.dataset.price, num: +el.dataset.num || 0, unit: el.dataset.unit || '', desc: el.dataset.desc || '' });
+  let tt;
+  function toast(m) { toastEl.textContent = m; toastEl.hidden = false; clearTimeout(tt); tt = setTimeout(() => toastEl.hidden = true, 2200); }
+
+  function addCart(it, silent) {
+    const c = cart(), f = c.find(x => x.slug === it.slug);
+    if (f) f.qty += 1; else c.push(Object.assign({}, it, { qty: 1 }));
+    LS.set('bk_cart', c); refresh(); if (!silent) toast(it.name + ' added to cart');
+  }
+  function toggleWish(it) {
+    let w = wish(); const has = w.some(x => x.slug === it.slug);
+    w = has ? w.filter(x => x.slug !== it.slug) : w.concat([it]);
+    LS.set('bk_wish', w); refresh(); toast(has ? 'Removed from wishlist' : 'Saved to wishlist');
+  }
+
+  // ---- wishlist page
+  const PH = '<svg class="ph" viewBox="0 0 48 48" aria-hidden="true"><path d="M10 26h28v12a3 3 0 0 1-3 3H13a3 3 0 0 1-3-3z" fill="currentColor"/><path d="M10 26c0-3 2-5 5-5h18c3 0 5 2 5 5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M24 21v-6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M24 7c2 2.5 2 4.5 0 6-2-1.5-2-3.5 0-6z" fill="currentColor"/></svg>';
+  const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-4.35-9.5-8.6C.9 9.6 2.2 5.5 5.9 5.5c2.1 0 3.4 1.2 4.1 2.3.5.8 1.5.8 2 0 .7-1.1 2-2.3 4.1-2.3 3.7 0 5 4.1 3.4 6.9C19 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
+  const wg = document.getElementById('wish-grid');
+  function wishCard(it) {
+    const a = document.createElement('article'); a.className = 'item';
+    Object.assign(a.dataset, { slug: it.slug, name: it.name, price: it.price, num: it.num, unit: it.unit, desc: it.desc });
+    const slug = String(it.slug).replace(/[^a-z0-9-]/g, '');
+    a.innerHTML = '<div class="pic">' + PH + '<img src="/images/menu/' + slug + '.jpg" alt="' + esc(it.name) + '" loading="lazy" onerror="this.remove()"><button class="wish" type="button" aria-pressed="true" aria-label="Remove ' + esc(it.name) + ' from wishlist">' + HEART + '</button></div>' +
+      '<div class="body"><div class="info"><h4>' + esc(it.name) + '</h4>' + (it.desc ? '<p>' + esc(it.desc) + '</p>' : '') + '</div><span class="price">৳' + esc(it.price) + '</span>' +
+      '<button class="add-cart" type="button">Add to cart</button><a class="order" href="' + esc(dlg.dataset.messenger) + '" target="_blank" rel="noopener">Order now</a></div>';
+    return a;
+  }
+
+  // ---- cart drawer
+  const list = document.getElementById('cart-list');
+  const total = () => cart().reduce((s, x) => s + x.num * x.qty, 0);
+  function orderText() {
+    const lines = cart().map((x, i) => (i + 1) + '. ' + x.name + (x.unit ? ' (' + x.unit + ')' : '') + ' x' + x.qty + ' - ৳' + x.price);
+    return 'Hello Bakefections BD, I would like to order:\n' + lines.join('\n') + '\nEstimated total: ' + fmt(total()) + ' (please confirm the final price)';
+  }
+  function renderCart() {
+    const c = cart(); list.textContent = '';
+    c.forEach(it => {
+      const li = document.createElement('li'); li.dataset.slug = it.slug;
+      li.innerHTML = '<div class="ci"><b>' + esc(it.name) + '</b><small>' + esc(it.unit || it.desc) + '</small><span>৳' + esc(it.price) + '</span></div>' +
+        '<div class="qty"><button type="button" data-act="dec" aria-label="Decrease quantity">&minus;</button><span>' + it.qty + '</span><button type="button" data-act="inc" aria-label="Increase quantity">+</button></div>' +
+        '<button type="button" class="rm" data-act="rm" aria-label="Remove ' + esc(it.name) + '">&times;</button>';
+      list.append(li);
+    });
+    document.getElementById('cart-empty').hidden = c.length > 0;
+    document.getElementById('cart-foot').hidden = !c.length;
+    document.getElementById('cart-total').textContent = fmt(total());
+  }
+
+  function refresh() {
+    const c = cart(), w = wish();
+    const cc = document.getElementById('cart-count'), n = c.reduce((s, x) => s + x.qty, 0);
+    cc.textContent = n; cc.hidden = !n;
+    const nw = document.querySelector('#nav-wish .cnt'); if (nw) { nw.textContent = w.length; nw.hidden = !w.length; }
+    document.querySelectorAll('.menu-grid:not(#wish-grid) .item .wish').forEach(btn => {
+      const on = w.some(x => x.slug === btn.closest('.item').dataset.slug);
+      btn.setAttribute('aria-pressed', on);
+    });
+    if (wg) {
+      wg.textContent = ''; w.forEach(it => wg.append(wishCard(it)));
+      document.getElementById('wish-empty').hidden = w.length > 0;
+      document.getElementById('wish-all').hidden = !w.length;
+    }
+    renderCart();
+  }
+
+  document.addEventListener('click', e => {
+    const wb = e.target.closest('.wish'); if (wb) { toggleWish(dataOf(wb.closest('.item'))); return; }
+    const ab = e.target.closest('.add-cart'); if (ab) { addCart(dataOf(ab.closest('.item'))); }
+  });
+  document.getElementById('cart-open').addEventListener('click', () => { document.getElementById('chk-note').hidden = true; dlg.showModal(); });
+  dlg.querySelector('.close').addEventListener('click', () => dlg.close());
+  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+  list.addEventListener('click', e => {
+    const b = e.target.closest('button[data-act]'); if (!b) return;
+    const slug = b.closest('li').dataset.slug; let c = cart(); const it = c.find(x => x.slug === slug); if (!it) return;
+    if (b.dataset.act === 'inc') it.qty += 1;
+    else if (b.dataset.act === 'dec') it.qty -= 1;
+    else it.qty = 0;
+    c = c.filter(x => x.qty > 0); LS.set('bk_cart', c); refresh();
+  });
+  document.getElementById('cart-clear').addEventListener('click', () => { LS.set('bk_cart', []); refresh(); });
+  document.getElementById('chk-wa').addEventListener('click', () => {
+    window.open('https://wa.me/' + dlg.dataset.wa + '?text=' + encodeURIComponent(orderText()), '_blank');
+  });
+  document.getElementById('chk-ms').addEventListener('click', async () => {
+    const note = document.getElementById('chk-note');
+    try { await navigator.clipboard.writeText(orderText()); note.textContent = 'Your order is copied. Paste it into the Messenger chat.'; }
+    catch (e) { note.textContent = 'Open Messenger and type your order there.'; }
+    note.hidden = false;
+    if (!window.open(dlg.dataset.messenger, '_blank')) location.href = dlg.dataset.messenger;
+  });
+  const all = document.getElementById('wish-all');
+  if (all) all.addEventListener('click', () => { wish().forEach(it => { if (!cart().some(x => x.slug === it.slug)) addCart(it, true); }); toast('Wishlist added to cart'); });
+  window.addEventListener('storage', refresh);
+  refresh();
+})();
 
 document.getElementById('yr').textContent = new Date().getFullYear();

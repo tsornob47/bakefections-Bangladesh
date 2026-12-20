@@ -105,6 +105,8 @@ BANNERS = [
 _seen = set()
 for _g in MENU:
     for _item in _g["items"]:
+        _item["unit"] = _g.get("unit", "")
+        _item["num"] = int(re.search(r"\d[\d,]*", _item["price"]).group().replace(",", ""))   # first price, used for the cart total
         _item["slug"] = _slug(_item["name"])
         if _item["slug"] in _seen:
             _item["slug"] = _slug(_g["cat"]) + "-" + _item["slug"]
@@ -183,6 +185,11 @@ def _inject_shop():
 @app.route("/gallery")
 def gallery():
     return render_template("gallery.html", page="gallery", gallery=GALLERY)
+
+
+@app.route("/wishlist")
+def wishlist():
+    return render_template("wishlist.html", page="wishlist")
 
 
 @app.route("/about")
