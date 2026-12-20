@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ shop.name }} | Fresh cakes in Dhaka</title>
+<meta name="description" content="{{ shop.tagline }}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="/images/logo-icon.png">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#home"><img src="/images/logo-icon.png" alt="" width="44" height="44">{{ shop.name }}</a>
+  <button class="burger" aria-label="Open menu" aria-expanded="false" aria-controls="nav"><span></span><span></span><span></span></button>
+  <nav id="nav">
+    <a href="#menu">Menu</a><a href="#videos">Videos</a><a href="#gallery">Cake Gallery</a><a href="#reviews">Reviews</a><a href="#social">Social</a><a href="#visit">Find us</a>
+  </nav>
+  <form class="search" id="search-form" role="search">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M16 16l5 5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+    <input id="q" type="search" placeholder="Search cakes, cupcakes, donuts" aria-label="Search the menu" autocomplete="off">
+  </form>
+</header>
+
+<main id="home">
+  <section class="hero">
+    <div class="hero-text">
+      <h1>{{ shop.tagline }}</h1>
+      <p>Custom cakes, cupcakes and pastries from {{ shop.name }}. Order ahead on Messenger or WhatsApp.</p>
+      <div class="actions">
+        <a class="btn" href="{{ shop.messenger }}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 2C6.48 2 2 6.2 2 11.4c0 2.9 1.4 5.5 3.6 7.2V22l3.3-1.8c.9.3 1.9.4 3.1.4 5.5 0 10-4.2 10-9.4S17.5 2 12 2z"/><path fill="#F26A1B" d="M5.9 14.2l4.3-4.6 2.6 2.4 4.2-2.4-4.4 4.6-2.6-2.4-4.1 2.4z"/></svg>Order on Messenger</a>
+        <a class="btn ghost" href="#menu">See the menu</a>
+      </div>
+    </div>
+    <figure class="hero-photo">
+      <img class="cake" src="/images/cake5.jpg" alt="Rainbow layered cake with a bear couple topper and gold leaf edge, Bakefections BD">
+    </figure>
+  </section>
+
+  <section class="banner-sec" aria-label="Featured cakes">
+    <div class="banner" aria-roledescription="carousel">
+      <div class="b-track" id="b-track">
+        {% for b in banners %}
+        <div class="b-slide" role="group" aria-label="Slide {{ loop.index }} of {{ banners|length }}">
+          <div class="b-bg" style="background-image:url('/images/banner/{{ b.file }}')"></div>
+          <img src="/images/banner/{{ b.file }}" alt="{{ b.alt }}"{% if not loop.first %} loading="lazy"{% endif %}>
+        </div>
+        {% endfor %}
+      </div>
+      <button class="b-nav prev" type="button" aria-label="Previous slide">&#8249;</button>
+      <button class="b-nav next" type="button" aria-label="Next slide">&#8250;</button>
+      <div class="b-dots"></div>
+    </div>
+  </section>
+
+  <section id="menu" class="sec">
+    <h2>Menu</h2>
+    <div class="tabs" role="tablist">
+      <button class="tab on" data-cat="all" role="tab">All</button>
+      {% for g in menu %}<button class="tab" data-cat="{{ g.cat }}" role="tab">{{ g.cat }}</button>{% endfor %}
+    </div>
+    <div class="groups">
+      <p id="nomatch" class="note" hidden></p>
+      {% for g in menu %}
+      <div class="group" data-cat="{{ g.cat }}">
+        <h3 class="gtitle">{{ g.cat }}{% if g.unit %}<small>{{ g.unit }}</small>{% endif %}</h3>
+        <div class="menu-grid">
+          {% for i in g['items'] %}
+          <article class="item">
+            <div class="pic"><svg class="ph" viewBox="0 0 48 48" aria-hidden="true"><path d="M10 26h28v12a3 3 0 0 1-3 3H13a3 3 0 0 1-3-3z" fill="currentColor"/><path d="M10 26c0-3 2-5 5-5h18c3 0 5 2 5 5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M24 21v-6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M24 7c2 2.5 2 4.5 0 6-2-1.5-2-3.5 0-6z" fill="currentColor"/></svg><img src="/images/menu/{{ i.slug }}.jpg" alt="{{ i.name }}" loading="lazy" onerror="this.remove()"></div>
+            <div class="body"><h4>{{ i.name }}</h4>{% if i.desc %}<p>{{ i.desc }}</p>{% endif %}<span class="price">৳{{ i.price }}</span></div>
+          </article>
+          {% endfor %}
+        </div>
+        {% if g.note %}<p class="note">{{ g.note }}</p>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section id="videos" class="sec tint">
+    <h2>Watch our videos</h2>
+    {% if videos %}
+    <div class="vid-wrap">
+      <div class="vid-track" id="vid-track">
+        {% for v in videos %}
+        <a class="vid" href="{{ v.url }}" target="_blank" rel="noopener">
+          <span class="thumb"><img src="{{ v.thumb }}" alt="" loading="lazy"><span class="play" aria-hidden="true"><svg viewBox="0 0 68 48"><rect width="68" height="48" rx="12" fill="#F00"/><path d="M27 14l18 10-18 10z" fill="#fff"/></svg></span>{% if v.duration %}<span class="dur">{{ v.duration }}</span>{% endif %}</span>
+          <span class="vtitle">{{ v.title }}</span>
+          {% if v.date %}<span class="vmeta">{{ v.date }}</span>{% endif %}
+          {% if v.stats %}<span class="vmeta">{{ v.stats }}</span>{% endif %}
+        </a>
+        {% endfor %}
+      </div>
+      <button class="vnav prev" type="button" aria-label="Previous videos" hidden>&#8249;</button>
+      <button class="vnav next" type="button" aria-label="Next videos" hidden>&#8250;</button>
+    </div>
+    {% else %}
+    <p class="note">Watch how our cakes are made on our YouTube channel.</p>
+    {% endif %}
+    <p class="vid-more"><a class="btn" href="{{ shop.youtube }}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4" fill="#fff"/><path d="M10 9l5 3-5 3z" fill="#F26A1B"/></svg>See all videos on YouTube</a></p>
+  </section>
+
+  <section id="gallery" class="sec">
+    <h2>Cake Gallery</h2>
+    <div class="gal-grid">
+      {% for g in gallery %}
+      <button class="tile" data-title="{{ g.title }}" aria-label="View {{ g.title }}">
+        <img src="/images/{{ g.file }}" alt="{{ g.title }}" loading="lazy" onerror="this.remove()">
+        <span>{{ g.title }}</span>
+      </button>
+      {% endfor %}
+    </div>
+  </section>
+  <dialog id="lightbox"><button class="close" aria-label="Close">&times;</button><img alt=""><p></p></dialog>
+
+  <section id="reviews" class="sec tint">
+    <h2>Customer reviews</h2>
+    <div class="rev-wrap">
+      <div id="rev-list" class="rev-list">
+        {% for r in reviews %}
+        <article class="rev"><div class="stars" aria-label="{{ r.rating }} out of 5">{{ '★' * r.rating }}{{ '☆' * (5 - r.rating) }}</div><p>{{ r.text }}</p><b>{{ r.name }}</b></article>
+        {% endfor %}
+        <p id="rev-empty" class="note" {% if reviews %}hidden{% endif %}>No reviews yet. Be the first to share yours.</p>
+      </div>
+      <form id="rev-form" class="rev-form" data-wa="{{ shop.whatsapp_number }}">
+        <h3>Write a review</h3>
+        <label>Your name<input type="text" name="name" required maxlength="40" autocomplete="name"></label>
+        <div class="field"><span class="lbl" id="rate-lbl">Rating</span>
+          <div class="rate" role="radiogroup" aria-labelledby="rate-lbl">
+            {% for v in [5, 4, 3, 2, 1] %}<input type="radio" name="rating" id="r{{ v }}" value="{{ v }}" {% if v == 5 %}checked{% endif %}><label for="r{{ v }}" title="{{ v }} star{{ 's' if v > 1 }}">★</label>{% endfor %}
+          </div>
+        </div>
+        <label>Your review<textarea name="text" required maxlength="400" rows="4"></textarea></label>
+        <button class="btn" type="submit">Post review</button>
+        <p id="rev-msg" class="note" hidden></p>
+      </form>
+    </div>
+  </section>
+
+  <section id="social" class="sec">
+    <h2>Follow and message us</h2>
+    <div class="soc-grid">
+      <a class="soc fb" href="{{ shop.facebook }}" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.8v3h2.6V21h3.1z"/></svg>
+        <b>Facebook</b><small>Latest cakes and offers</small></a>
+      <a class="soc ig" href="{{ shop.instagram }}" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.2" cy="6.8" r="1.2" fill="currentColor"/></svg>
+        <b>Instagram</b><small>Photos of our work</small></a>
+      <a class="soc wa" href="{{ wa_link }}" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.7 13.6L3 21l4.5-1.2A9 9 0 1 0 12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path fill="currentColor" d="M9 8.5c.3 2.8 3.7 6.2 6.5 6.5l1.3-1.3-2-1-1 .8c-1-.4-2-1.4-2.4-2.4l.8-1-1-2L9 8.5z"/></svg>
+        <b>WhatsApp</b><small>Place an order</small></a>
+    </div>
+  </section>
+
+  <section id="visit" class="sec tint">
+    <h2>Find us</h2>
+    <div class="visit">
+      <div class="info">
+        <h3>Address</h3><p>{{ shop.address }}</p>
+        <h3>Opening hours</h3><p>{{ shop.hours }}</p>
+        <h3>Phone</h3><p><a href="tel:{{ shop.phone }}">{{ shop.phone }}</a></p>
+        <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination={{ shop.address|urlencode }}">Get directions</a>
+      </div>
+      <iframe class="map" title="Map to {{ shop.name }}" src="{{ map_src }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+    </div>
+  </section>
+</main>
+
+<footer><p>&copy; <span id="yr"></span> {{ shop.name }}. All rights reserved.</p></footer>
+<script src="/js/main.js"></script>
+</body>
+</html>
