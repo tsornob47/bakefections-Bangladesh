@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Cake Gallery | {{ shop.name }}{% endblock %}
+{% block content %}
+  <section id="gallery" class="sec">
+    <h1>Cake Gallery</h1>
+    <div class="gal-grid">
+      {% for g in gallery %}
+      <button class="tile" data-title="{{ g.title }}" aria-label="View {{ g.title }}">
+        <img src="/images/{{ g.file }}" alt="{{ g.title }}" loading="lazy" onerror="this.remove()">
+        <span>{{ g.title }}</span>
+      </button>
+      {% endfor %}
+    </div>
+  </section>
+  <dialog id="lightbox"><button class="close" aria-label="Close">&times;</button><img alt=""><p></p></dialog>
+
+  {% endblock %}
