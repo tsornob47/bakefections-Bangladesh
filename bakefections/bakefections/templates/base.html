@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ shop.name }} | Fresh cakes in Dhaka{% endblock %}</title>
+<meta name="description" content="{{ shop.tagline }}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="/images/logo-icon.png">
+<script>
+(function(){
+  try {
+    if (localStorage.getItem('bf-theme') === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    }
+  } catch (e) {}
+})();
+</script>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/images/logo-icon.png" alt="" width="44" height="44">{{ shop.name }}</a>
+  <div class="hdr-right">
+    <button class="cart-btn" id="cart-open" type="button" aria-label="Open cart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.4l2.2 10.2a1.6 1.6 0 0 0 1.6 1.3h8.1a1.6 1.6 0 0 0 1.6-1.2L20.5 8H6.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="19.3" r="1.5" fill="currentColor"/><circle cx="17" cy="19.3" r="1.5" fill="currentColor"/></svg><span class="cart-count" id="cart-count" hidden>0</span></button>
+    <button class="theme-btn" id="theme-toggle" type="button" aria-label="Toggle dark mode" aria-pressed="false" title="Toggle dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.2 1.3 1.4 2.2h4.4c.2-.9.7-1.7 1.4-2.2A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="burger" aria-label="Open menu" aria-expanded="false" aria-controls="nav"><span></span><span></span><span></span></button>
+  </div>
+  <nav id="nav">
+    <a href="/#menu">Menu</a><a href="/wishlist" id="nav-wish"{% if page == 'wishlist' %} class="on" aria-current="page"{% endif %}>Wishlist <span class="cnt" hidden></span></a><a href="/gallery"{% if page == 'gallery' %} class="on" aria-current="page"{% endif %}>Gallery</a><a href="/#videos">Videos</a><a href="/our-story"{% if page == 'story' %} class="on" aria-current="page"{% endif %}>Our Story</a><a href="/#social">Social</a><a href="/#visit">Find us</a>
+  </nav>
+  <form class="search" id="search-form" role="search" action="/" method="get">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M16 16l5 5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+    <input id="q" name="q" type="search" placeholder="Search cakes, cupcakes, donuts" aria-label="Search the menu" autocomplete="off">
+  </form>
+</header>
+
+<main id="main">
+{% block content %}{% endblock %}
+</main>
+
+<dialog id="cart" class="drawer" aria-labelledby="cart-title" data-wa="{{ shop.whatsapp_number }}" data-messenger="{{ shop.messenger }}">
+  <div class="drawer-in">
+    <header><h2 id="cart-title">Your cart</h2><button class="close" type="button" aria-label="Close cart">&times;</button></header>
+    <p id="cart-empty" class="note">Your cart is empty. Add cakes from the menu.</p>
+    <ul id="cart-list"></ul>
+    <div id="cart-foot" hidden>
+      <div class="total"><span>Estimated total</span><b id="cart-total"></b></div>
+      <p class="note">Cake prices depend on weight, design and customization. We confirm the final price in chat.</p>
+      <button class="btn" type="button" id="chk-wa">Send order on WhatsApp</button>
+      <button class="btn ghost" type="button" id="chk-ms">Send order on Messenger</button>
+      <p id="chk-note" class="note" hidden></p>
+      <button class="link" type="button" id="cart-clear">Clear cart</button>
+    </div>
+  </div>
+</dialog>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+
+<footer><p>&copy; <span id="yr"></span> {{ shop.name }}. All rights reserved.</p></footer>
+<script src="/js/main.js"></script>
+</body>
+</html>

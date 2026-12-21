@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}{{ item.name }} | {{ shop.name }}{% endblock %}
+{% block content %}
+<section class="pdp-wrap" data-base-price="{{ item.num }}" data-unit="{{ group.unit or '' }}" data-slug="{{ slug }}" data-name="{{ item.name }}" data-price="{{ item.price }}" data-desc="{{ item.desc }}">
+  <a class="pdp-back" href="/#menu">&larr; Back to Menu</a>
+
+  <div class="pdp-top">
+    <div class="pdp-media">
+      <img src="/images/menu/{{ slug }}.jpg" alt="{{ item.name }}" onerror="this.src='/images/cake5.jpg'">
+    </div>
+
+    <div class="pdp-panel">
+      <div class="pdp-cat">{{ group.cat }}</div>
+      <h1 class="pdp-title">{{ item.name }}</h1>
+      <div class="pdp-price" id="pdp-price">Tk.{{ item.price }}</div>
+
+      <div class="pdp-row">
+        <label for="pdp-flavor">Flavor</label>
+        <select id="pdp-flavor">
+          <option value="">Choose a Flavor</option>
+          {% for f in flavors %}<option value="{{ f }}">{{ f }}</option>{% endfor %}
+        </select>
+      </div>
+
+      <div class="pdp-row">
+        <label for="pdp-weight">{{ "Weight" if is_pastry_cake else "Option" }}</label>
+        <select id="pdp-weight">
+          <option value="">Choose an Option</option>
+          {% for val, lbl in weight_options %}<option value="{{ val }}">{{ lbl }}</option>{% endfor %}
+        </select>
+      </div>
+
+      <div class="pdp-row">
+        <label for="pdp-message">Message On Cake <small>(Max 30)</small></label>
+        <div class="pdp-msg-wrap">
+          <input id="pdp-message" type="text" maxlength="30" placeholder="Message here..">
+          <span class="pdp-count" id="pdp-count">0/30</span>
+        </div>
+      </div>
+
+      <div class="pdp-actions">
+        <div class="pdp-qty">
+          <button type="button" id="pdp-minus" aria-label="Decrease quantity">&minus;</button>
+          <input id="pdp-qty" type="number" min="1" value="1" aria-label="Quantity">
+          <button type="button" id="pdp-plus" aria-label="Increase quantity">+</button>
+        </div>
+        <button type="button" class="pdp-cart-btn" id="pdp-add">Add to Cart</button>
+      </div>
+    </div>
+  </div>
+
+  <section class="pdp-desc" aria-labelledby="desc-heading">
+    <h2 id="desc-heading">Description</h2>
+    <h3>About the Product:</h3>
+    <p>Our cakes are handcrafted, always baked fresh with premium ingredients. We never use artificial additives or preservative chemicals.</p>
+    <p>{{ item.desc or "We offer all kinds of cakes including red velvet, tiramisu, chocolate, black forest, and many other flavors. We also offer custom cakes to make your special occasions even more special." }}</p>
+    <h3>Primary Ingredients:</h3>
+    <p>Flour, Egg, Baking Powder, Sugar, Permitted Vanilla Flavor, Permitted Color (E124, E102), Permitted Emulsifier (E471, E477)</p>
+    <h3>Additional Ingredients:</h3>
+    <p>Butter, Chocolate, Milk, Cocoa Powder, Vegetable Fat.</p>
+  </section>
+</section>
+{% endblock %}
