@@ -106,7 +106,7 @@ if (fbar) {
 }
 // keep the sticky filter bar right under the header
 const hdr = document.querySelector('header.top');
-const setHdrH = () => document.documentElement.style.setProperty('--hdr-h', hdr.offsetHeight + 'px');
+const setHdrH = () => document.documentElement.style.setProperty('--hdr-h', (hdr.offsetHeight + (parseFloat(getComputedStyle(hdr).top) || 0) + 8) + 'px');
 setHdrH(); window.addEventListener('resize', setHdrH); window.addEventListener('load', setHdrH);
 // occasion carousel arrows
 const ot = document.getElementById('occ-track');
@@ -213,7 +213,7 @@ if (bt) {
   mark(0); start();
 }
 
-// Video carousel arrows
+// Video carousel: arrows, and the channel's latest videos (thumbnails from YouTube) filled in automatically
 const vt = document.getElementById('vid-track');
 if (vt) {
   const prev = document.querySelector('.vnav.prev'), next = document.querySelector('.vnav.next');
@@ -222,6 +222,22 @@ if (vt) {
   next.addEventListener('click', () => vt.scrollBy({ left: vt.clientWidth * 0.9, behavior: 'smooth' }));
   vt.addEventListener('scroll', upd, { passive: true });
   window.addEventListener('resize', upd); window.addEventListener('load', upd); upd();
+  const escH = s => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  const fdate = s => /^\d{4}-\d\d-\d\d$/.test(s) ? new Date(s + 'T00:00:00').toLocaleDateString('en-US') : s;
+  const vcard = v => {
+    const a = document.createElement('a'); a.className = 'vid'; a.href = v.url; a.target = '_blank'; a.rel = 'noopener';
+    a.innerHTML = '<span class="thumb"><img src="' + escH(v.thumb) + '" alt="" loading="lazy"><span class="play" aria-hidden="true"><svg viewBox="0 0 68 48"><rect width="68" height="48" rx="12" fill="#F00"/><path d="M27 14l18 10-18 10z" fill="#fff"/></svg></span>' +
+      (v.duration ? '<span class="dur">' + escH(v.duration) + '</span>' : '') + '</span><span class="vtitle">' + escH(v.title) + '</span>' +
+      (v.date ? '<span class="vmeta">' + escH(fdate(v.date)) + '</span>' : '') + (v.stats ? '<span class="vmeta">' + escH(v.stats) + '</span>' : '');
+    return a;
+  };
+  if (window.fetch) fetch('/api/videos').then(r => r.json()).then(list => {
+    list = (list || []).filter(v => /^https:\/\/(www\.)?youtube\.com\//.test(v.url) && /^https:\/\/i\.ytimg\.com\//.test(v.thumb));
+    if (!list.length) return;
+    vt.textContent = ''; list.forEach(v => vt.append(vcard(v)));
+    document.getElementById('vid-wrap').hidden = false; document.getElementById('vid-note').hidden = true;
+    vt.scrollLeft = 0; upd();
+  }).catch(() => {});
 }
 
 // Hero background video: works on phones and tablets (muted + inline, never display:none, poster fallback)

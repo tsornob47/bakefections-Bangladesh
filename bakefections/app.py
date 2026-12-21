@@ -1,9 +1,10 @@
 """Bakefections BD - bakery website (Flask). Edit the SHOP, MENU and GALLERY data below."""
-import json, re, unicodedata
+import json, re, time, unicodedata
+import xml.etree.ElementTree as ET
 from functools import lru_cache
 from urllib.parse import quote
-from urllib.request import urlopen
-from flask import Flask, render_template
+from urllib.request import Request, urlopen
+from flask import Flask, jsonify, render_template
 
 # Vercel serves everything in /public from its CDN; Flask serves it locally with the same URLs.
 app = Flask(__name__, static_folder="public", static_url_path="")
@@ -216,6 +217,38 @@ def build_videos():
     return out
 
 
+
+# ---- latest videos of the YouTube channel (read from its public feed, cached for an hour) -------------
+YT_CHANNEL_ID = "UCm6Jw8SIgiFWzezlIk8rFfA"
+_NS = {"a": "http://www.w3.org/2005/Atom", "yt": "http://www.youtube.com/xml/schemas/2015", "m": "http://search.yahoo.com/mrss/"}
+_FEED = {"t": 0.0, "data": []}
+
+
+def channel_videos():
+    if _FEED["data"] and time.time() - _FEED["t"] < 3600:
+        return _FEED["data"]
+    try:
+        req = Request(f"https://www.youtube.com/feeds/videos.xml?channel_id={YT_CHANNEL_ID}", headers={"User-Agent": "Mozilla/5.0"})
+        with urlopen(req, timeout=5) as r:
+            root = ET.fromstring(r.read())
+        out = []
+        for e in root.findall("a:entry", _NS):
+            vid = e.findtext("yt:videoId", namespaces=_NS)
+            if not vid:
+                continue
+            st = e.find("m:group/m:community/m:statistics", _NS)
+            views = st.get("views") if st is not None else ""
+            out.append({"url": f"https://www.youtube.com/watch?v={vid}", "thumb": f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg",
+                        "title": e.findtext("a:title", namespaces=_NS) or "Watch on YouTube",
+                        "date": (e.findtext("a:published", namespaces=_NS) or "")[:10], "duration": "",
+                        "stats": f"{_fmt(int(views))} Views" if views and views.isdigit() else ""})
+        if out:
+            _FEED.update(t=time.time(), data=out)
+    except Exception:
+        pass            # YouTube not reachable: keep what we have (or show only the button)
+    return _FEED["data"]
+
+
 # Reviews shown to every visitor. Add only real customer reviews here, e.g.
 # {"name": "Customer name", "rating": 5, "text": "Their review."}
 REVIEWS = []
@@ -236,6 +269,16 @@ def _inject_shop():
 @app.route("/gallery")
 def gallery():
     return render_template("gallery.html", page="gallery", gallery=GALLERY)
+
+
+@app.route("/api/videos")
+def api_videos():
+    mine = build_videos()
+    seen = {v["url"] for v in mine}
+    data = mine + [v for v in channel_videos() if v["url"] not in seen]
+    resp = jsonify(data)
+    resp.headers["Cache-Control"] = "public, s-maxage=3600, stale-while-revalidate=86400" if data else "public, s-maxage=60"
+    return resp
 
 
 @app.route("/wishlist")

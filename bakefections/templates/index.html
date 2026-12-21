@@ -88,8 +88,7 @@
 
   <section id="videos" class="sec tint">
     <h2>Watch our videos</h2>
-    {% if videos %}
-    <div class="vid-wrap">
+    <div class="vid-wrap" id="vid-wrap"{% if not videos %} hidden{% endif %}>
       <div class="vid-track" id="vid-track">
         {% for v in videos %}
         <a class="vid" href="{{ v.url }}" target="_blank" rel="noopener">
@@ -103,9 +102,7 @@
       <button class="vnav prev" type="button" aria-label="Previous videos" hidden>&#8249;</button>
       <button class="vnav next" type="button" aria-label="Next videos" hidden>&#8250;</button>
     </div>
-    {% else %}
-    <p class="note">Watch how our cakes are made on our YouTube channel.</p>
-    {% endif %}
+    <p class="note" id="vid-note"{% if videos %} hidden{% endif %}>Watch how our cakes are made on our YouTube channel.</p>
     <p class="vid-more"><a class="btn" href="{{ shop.youtube }}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4" fill="#fff"/><path d="M10 9l5 3-5 3z" fill="#F26A1B"/></svg>See all videos on YouTube</a></p>
   </section>
 
