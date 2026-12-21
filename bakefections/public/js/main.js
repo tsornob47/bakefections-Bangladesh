@@ -1,3 +1,23 @@
+// Light / dark theme toggle (saved on this device)
+const themeToggle = document.getElementById('theme-toggle');
+const applyTheme = theme => {
+  const dark = theme === 'dark';
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  if (themeToggle) {
+    themeToggle.setAttribute('aria-pressed', String(dark));
+    themeToggle.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+    themeToggle.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
+  }
+};
+let savedTheme = 'light';
+try { savedTheme = localStorage.getItem('bk_theme') === 'dark' ? 'dark' : 'light'; } catch (e) {}
+applyTheme(savedTheme);
+if (themeToggle) themeToggle.addEventListener('click', () => {
+  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  applyTheme(next);
+  try { localStorage.setItem('bk_theme', next); } catch (e) {}
+});
+
 // Mobile menu
 const burger = document.querySelector('.burger'), nav = document.getElementById('nav');
 burger.addEventListener('click', () => {
