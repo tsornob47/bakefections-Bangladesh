@@ -112,6 +112,57 @@ for _g in MENU:
             _item["slug"] = _slug(_g["cat"]) + "-" + _item["slug"]
         _seen.add(_item["slug"])
 
+
+# ---- flavours (taken from the menu) and minimum pounds -------------------------------------
+_FLAVOUR_EXTRA = {
+    "basic-bento-cake": ["Chocolate", "Vanilla"], "vanilla-cupcakes": ["Vanilla"], "chocolate-cupcakes": ["Chocolate"],
+    "red-velvet-cupcakes": ["Red Velvet"], "vanilla-tub-cake": ["Vanilla"], "chocolate-tub-cake": ["Chocolate"],
+    "red-velvet": ["Red Velvet"], "vanilla-dream": ["Vanilla"], "orange-creamsicle": ["Orange"], "lemon-blast": ["Lemon"],
+    "strawberry-drizzle": ["Strawberry"], "chocolate-truffle": ["Chocolate"], "mangolicious": ["Mango"],
+}
+for _g in MENU:
+    for _item in _g["items"]:
+        fl = [_item["name"].replace(" Cake", "")] if _g["cat"] == "Pastry Cakes" else _FLAVOUR_EXTRA.get(_item["slug"], [])
+        _item["flavours"] = "|".join(fl)
+        _item["min_lb"] = 2 if "2 pounds" in _item["desc"] else 1
+FLAVOURS = sorted({f for _g in MENU for _i2 in _g["items"] for f in _i2["flavours"].split("|") if f})
+
+# ---- occasions ("Who are you celebrating?"): which menu items suit which occasion -------------
+_SV = 'viewBox="0 0 48 48" aria-hidden="true"'
+OCCASIONS = [
+    {"key": "birthday", "label": "Birthday",
+     "icon": f'<svg {_SV}><path fill="currentColor" d="M5 26l9-12 30 5v8z"/><path fill="currentColor" d="M5 30h39v4H5z"/><path fill="currentColor" d="M5 37h39v5a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/><circle cx="35" cy="12" r="3.2" fill="currentColor"/></svg>',
+     "items": ["vanilla-cake", "chocolate-cake", "black-forest", "butterscotch-cake", "rainbow-layered-cake", "basic-bento-cake", "bento-combo-1", "vanilla-cupcakes", "assorted-large-donut-box"]},
+    {"key": "kids", "label": "Kids Parties",
+     "icon": f'<svg {_SV}><ellipse cx="24" cy="18" rx="12" ry="15" fill="currentColor"/><path fill="currentColor" d="M24 33l-4 5h8z"/><path d="M24 38c-3 3 3 5 0 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
+     "items": ["rainbow-layered-cake", "vanilla-cake", "strawberry-cake", "bento-combo-2", "bento-combo-3", "vanilla-cupcakes", "assorted-mini-donut-box", "cakesicle", "small-heart-pinata"]},
+    {"key": "her", "label": "For Her",
+     "icon": f'<svg {_SV}><circle cx="24" cy="18" r="11" fill="none" stroke="currentColor" stroke-width="4.5"/><path d="M24 29v16M15.5 38h17" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/></svg>',
+     "items": ["strawberry-cake", "red-velvet-cake", "white-chocolate-mud-cake", "pistachio-cake", "bento-combo-1", "bento-special-box", "bento-combo-box-6-large", "red-velvet-cupcakes", "cakesicle", "strawberry-drizzle"]},
+    {"key": "him", "label": "For Him",
+     "icon": f'<svg {_SV}><circle cx="20" cy="29" r="11" fill="none" stroke="currentColor" stroke-width="4.5"/><path d="M28 21L41 8M30 7h11v11" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+     "items": ["chocolate-cake", "dark-chocolate-mud-cake", "oreo-cake", "mocha-cake", "black-forest", "bento-combo-box-4-large", "chocolate-cupcakes", "chocolate-truffle", "chocolate-tub-cake"]},
+    {"key": "mum", "label": "For Mum",
+     "icon": f'<svg {_SV}><path fill="currentColor" d="M24 43S5 31.5 5 18.5C5 11.8 10 8 15 8c4 0 7 2.2 9 5.2C26 10.2 29 8 33 8c5 0 10 3.8 10 10.5C43 31.5 24 43 24 43z"/></svg>',
+     "items": ["red-velvet-cake", "white-forest", "pistachio-cake", "butterscotch-cake", "caramel-cake", "vanilla-dream", "bento-special-box", "red-velvet-cupcakes"]},
+    {"key": "dad", "label": "For Dad",
+     "icon": f'<svg {_SV}><path fill="currentColor" d="M24 4l5.9 12.2 13.4 1.9-9.7 9.4 2.3 13.3L24 34.5 12.1 40.8l2.3-13.3L4.7 18.1l13.4-1.9z"/></svg>',
+     "items": ["dark-chocolate-mud-cake", "mocha-cake", "black-forest", "chocolate-cake", "caramel-cake", "chocolate-tub-cake", "chocolate-truffle"]},
+    {"key": "friends", "label": "For Friends",
+     "icon": f'<svg {_SV}><circle cx="24" cy="15" r="6" fill="currentColor"/><path fill="currentColor" d="M12 37c0-7 5-12 12-12s12 5 12 12v3H12z"/><circle cx="10" cy="20" r="4.2" fill="currentColor"/><circle cx="38" cy="20" r="4.2" fill="currentColor"/><path fill="currentColor" d="M2 36c0-5 3-8.5 8-8.5 1.5 0 2.8.4 4 1-2.5 2.2-4 5-4.3 8.5H2zM46 36c0-5-3-8.5-8-8.5-1.5 0-2.8.4-4 1 2.5 2.2 4 5 4.3 8.5H46z"/></svg>',
+     "items": ["oreo-cake", "rainbow-layered-cake", "mango-cake", "assorted-large-donut-box", "assorted-mini-donut-box", "vanilla-cupcakes", "chocolate-tub-cake", "bento-combo-box-4-large", "mangolicious", "orange-creamsicle"]},
+    {"key": "anniversary", "label": "Anniversaries",
+     "icon": f'<svg {_SV}><circle cx="15" cy="30" r="9.5" fill="none" stroke="currentColor" stroke-width="4.5"/><circle cx="31" cy="30" r="9.5" fill="none" stroke="currentColor" stroke-width="4.5"/><path fill="currentColor" d="M31 3l2 5.5 5.5 2-5.5 2L31 18l-2-5.5-5.5-2 5.5-2z"/></svg>',
+     "items": ["red-velvet-cake", "white-chocolate-mud-cake", "bento-special-box", "bento-combo-1", "bento-combo-box-5-large", "large-pinata", "small-heart-pinata", "red-velvet-cupcakes", "red-velvet"]},
+]
+_by_slug = {_i3["slug"]: _i3 for _g in MENU for _i3 in _g["items"]}
+for _o in OCCASIONS:
+    for _slug_ in _o["items"]:
+        assert _slug_ in _by_slug, "unknown menu item in OCCASIONS: " + _slug_
+        _by_slug[_slug_].setdefault("occ", []).append(_o["key"])
+for _i3 in _by_slug.values():
+    _i3["occ"] = " ".join(_i3.get("occ", []))
+
 # YouTube videos shown after the menu. Paste video links (any YouTube link format).
 # Thumbnails and titles are added automatically. To set your own title use:
 # {"url": "https://www.youtube.com/watch?v=VIDEO_ID", "title": "My title",
@@ -174,7 +225,7 @@ REVIEWS = []
 def home():
     map_src = f"https://www.google.com/maps?q={quote(SHOP['address'])}&output=embed"
     wa_link = f"https://wa.me/{SHOP['whatsapp_number']}?text={quote('Hi Bakefections BD, I would like to order a cake.')}"
-    return render_template("index.html", page="home", shop=SHOP, menu=MENU, gallery=GALLERY, reviews=REVIEWS, videos=build_videos(), banners=BANNERS, map_src=map_src, wa_link=wa_link)
+    return render_template("index.html", page="home", shop=SHOP, occasions=OCCASIONS, flavours=FLAVOURS, menu=MENU, gallery=GALLERY, reviews=REVIEWS, videos=build_videos(), banners=BANNERS, map_src=map_src, wa_link=wa_link)
 
 
 @app.context_processor
@@ -192,9 +243,10 @@ def wishlist():
     return render_template("wishlist.html", page="wishlist")
 
 
+@app.route("/our-story")
 @app.route("/about")
-def about():
-    return render_template("about.html", page="about")
+def our_story():
+    return render_template("story.html", page="story")
 
 
 if __name__ == "__main__":

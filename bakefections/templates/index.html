@@ -33,11 +33,34 @@
     </div>
   </section>
 
+  <section class="occ-sec" id="occasions" aria-labelledby="occ-title">
+    <p class="eyebrow">A little thought goes a long way</p>
+    <h2 id="occ-title">Who are you celebrating?</h2>
+    <p class="sub">A favourite person. A special occasion. Let’s make it a little sweeter.</p>
+    <div class="occ-track" id="occ-track">
+      {% for o in occasions %}<button class="occ-card" type="button" data-occ="{{ o.key }}" aria-pressed="false"><span class="ico">{{ o.icon|safe }}</span><span class="lbl">{{ o.label }}</span></button>{% endfor %}
+    </div>
+    <div class="occ-nav"><button type="button" class="occ-prev" aria-label="Previous occasions">&#8249;</button><button type="button" class="occ-next" aria-label="Next occasions">&#8250;</button></div>
+  </section>
+
   <section id="menu" class="sec">
     <h2>Menu</h2>
     <div class="tabs" role="tablist">
       <button class="tab on" data-cat="all" role="tab">All</button>
       {% for g in menu %}<button class="tab" data-cat="{{ g.cat }}" role="tab">{{ g.cat }}</button>{% endfor %}
+    </div>
+    <div class="fbar" id="fbar">
+      <button class="f-toggle" type="button" aria-expanded="false" aria-controls="f-controls">Filters <span class="f-n" hidden>0</span></button>
+      <div class="f-controls" id="f-controls">
+        <label class="f-pill" data-f="occ"><select id="f-occ" aria-label="Occasion"><option value="">Occasion</option>{% for o in occasions %}<option value="{{ o.key }}">{{ o.label }}</option>{% endfor %}</select></label>
+        <label class="f-pill" data-f="flavour"><select id="f-flavour" aria-label="Flavour"><option value="">Flavour</option>{% for f in flavours %}<option value="{{ f }}">{{ f }}</option>{% endfor %}</select></label>
+        <label class="f-pill" data-f="weight"><select id="f-weight" aria-label="Weight"><option value="">Weight</option><option value="1">1 pound</option><option value="2">2 pound</option><option value="3">3 pound and above</option></select></label>
+        <details class="dd" id="f-price"><summary class="f-pill">Price (BDT)</summary>
+          <div class="dd-panel"><label>From<input id="p-min" type="number" min="0" inputmode="numeric" placeholder="e.g. 500"></label><label>To<input id="p-max" type="number" min="0" inputmode="numeric" placeholder="e.g. 2000"></label><button class="btn" id="p-apply" type="button">Apply price</button></div></details>
+      </div>
+      <span class="f-count" id="f-count" aria-live="polite"></span>
+      <div class="f-chips" id="f-chips" hidden></div>
+      <p class="f-note" id="f-weight-note" hidden>Weight shows pastry cakes, which are priced per pound. Prices below are for the weight you chose.</p>
     </div>
     <div class="groups">
       <p id="nomatch" class="note" hidden></p>
@@ -46,7 +69,7 @@
         <h3 class="gtitle">{{ g.cat }}{% if g.unit %}<small>{{ g.unit }}</small>{% endif %}</h3>
         <div class="menu-grid">
           {% for i in g['items'] %}
-          <article class="item" data-slug="{{ i.slug }}" data-name="{{ i.name }}" data-price="{{ i.price }}" data-num="{{ i.num }}" data-unit="{{ i.unit }}" data-desc="{{ i.desc }}">
+          <article class="item" data-slug="{{ i.slug }}" data-name="{{ i.name }}" data-price="{{ i.price }}" data-num="{{ i.num }}" data-unit="{{ i.unit }}" data-desc="{{ i.desc }}" data-occ="{{ i.occ }}" data-flavours="{{ i.flavours }}" data-minlb="{{ i.min_lb }}">
             <div class="pic"><svg class="ph" viewBox="0 0 48 48" aria-hidden="true"><path d="M10 26h28v12a3 3 0 0 1-3 3H13a3 3 0 0 1-3-3z" fill="currentColor"/><path d="M10 26c0-3 2-5 5-5h18c3 0 5 2 5 5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M24 21v-6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M24 7c2 2.5 2 4.5 0 6-2-1.5-2-3.5 0-6z" fill="currentColor"/></svg><img src="/images/menu/{{ i.slug }}.jpg" alt="{{ i.name }}" loading="lazy" onerror="this.remove()"><button class="wish" type="button" aria-pressed="false" aria-label="Add {{ i.name }} to wishlist"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-4.35-9.5-8.6C.9 9.6 2.2 5.5 5.9 5.5c2.1 0 3.4 1.2 4.1 2.3.5.8 1.5.8 2 0 .7-1.1 2-2.3 4.1-2.3 3.7 0 5 4.1 3.4 6.9C19 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button></div>
             <div class="body">
               <div class="info"><h4>{{ i.name }}</h4>{% if i.desc %}<p>{{ i.desc }}</p>{% endif %}</div>

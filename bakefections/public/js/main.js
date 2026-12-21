@@ -11,6 +11,39 @@ const q = document.getElementById('q'), menuEl = document.getElementById('menu')
 const tabs = [...document.querySelectorAll('.tab')], groups = [...document.querySelectorAll('.group')];
 const nomatch = document.getElementById('nomatch');
 let cat = 'all', wasEmpty = true;
+// ---- filters: occasion, flavour, weight (pounds), price range
+const F = { occ: '', flavour: '', weight: '', min: null, max: null };
+const money = n => '৳' + Math.round(n).toLocaleString('en-US');
+const WLBL = { '1': '1 pound', '2': '2 pounds', '3': '3 pounds and above' };
+const fbar = document.getElementById('fbar');
+const occLabels = {}; document.querySelectorAll('.occ-card').forEach(cd => occLabels[cd.dataset.occ] = cd.querySelector('.lbl').textContent);
+const isPerLb = i => i.dataset.unit === 'per pound';
+const itemTotal = i => (+i.dataset.num || 0) * (isPerLb(i) && F.weight ? +F.weight : 1);
+function setPrice(i) {
+  const price = i.querySelector('.price');
+  if (isPerLb(i) && F.weight) {
+    const lb = +F.weight, from = i.dataset.price.indexOf('/') > -1 ? 'from ' : '';
+    price.innerHTML = from + money(itemTotal(i)) + '<small>' + (lb === 3 ? '3 lb and above' : lb + ' lb') + '</small>';
+    i.dataset.addqty = lb;
+  } else { price.textContent = '৳' + i.dataset.price; delete i.dataset.addqty; }
+}
+function renderBar(n) {
+  const chips = [];
+  if (F.occ) chips.push(['occ', occLabels[F.occ]]);
+  if (F.flavour) chips.push(['flavour', F.flavour]);
+  if (F.weight) chips.push(['weight', WLBL[F.weight]]);
+  const priceOn = F.min !== null || F.max !== null;
+  if (priceOn) chips.push(['price', (F.min !== null ? money(F.min) : '৳0') + (F.max !== null ? ' to ' + money(F.max) : ' and above')]);
+  document.getElementById('f-count').textContent = n + (n === 1 ? ' item' : ' items');
+  const box = document.getElementById('f-chips'); box.textContent = '';
+  chips.forEach(([k, t]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.dataset.clear = k; b.setAttribute('aria-label', 'Remove filter ' + t); b.textContent = t + ' \u00d7'; box.append(b); });
+  if (chips.length) { const cl = document.createElement('button'); cl.type = 'button'; cl.className = 'link'; cl.id = 'f-clear'; cl.textContent = 'Clear filters'; box.append(cl); }
+  box.hidden = !chips.length;
+  ['occ', 'flavour', 'weight'].forEach(k => document.querySelector('[data-f="' + k + '"]').classList.toggle('on', !!F[k]));
+  document.querySelector('#f-price > summary').classList.toggle('on', priceOn);
+  const fn = fbar.querySelector('.f-n'); fn.textContent = chips.length; fn.hidden = !chips.length;
+  document.getElementById('f-weight-note').hidden = !F.weight;
+}
 function applyFilter() {
   if (!menuEl) return;
   const term = q.value.trim().toLowerCase();
@@ -20,14 +53,69 @@ function applyFilter() {
     const title = g.querySelector('.gtitle').textContent;
     let any = false;
     g.querySelectorAll('.item').forEach(i => {
-      const ok = inCat && (!term || (i.querySelector('.info').textContent + ' ' + i.querySelector('.price').textContent + ' ' + title).toLowerCase().includes(term));
-      i.hidden = !ok; if (ok) any = true;
+      const total = itemTotal(i);
+      let ok = inCat && (!term || (i.dataset.name + ' ' + i.dataset.desc + ' ' + i.dataset.price + ' ' + title).toLowerCase().includes(term));
+      if (ok && F.occ) ok = (' ' + i.dataset.occ + ' ').indexOf(' ' + F.occ + ' ') > -1;
+      if (ok && F.flavour) ok = i.dataset.flavours.split('|').includes(F.flavour);
+      if (ok && F.weight) ok = isPerLb(i) && (+i.dataset.minlb || 1) <= +F.weight;
+      if (ok && F.min !== null) ok = total >= F.min;
+      if (ok && F.max !== null) ok = total <= F.max;
+      i.hidden = !ok; setPrice(i);
+      if (ok) { any = true; shown++; }
     });
-    g.hidden = !any; if (any) shown++;
+    g.hidden = !any;
   });
   tabs.forEach(x => x.classList.toggle('on', x.dataset.cat === (term ? 'all' : cat)));
+  document.querySelectorAll('.occ-card').forEach(cd => cd.setAttribute('aria-pressed', cd.dataset.occ === F.occ));
+  renderBar(shown);
   nomatch.hidden = shown > 0;
-  nomatch.textContent = shown ? '' : 'No menu items match "' + q.value.trim() + '". Try another word, like cake or donut.';
+  nomatch.textContent = shown ? '' : (term ? 'No menu items match "' + q.value.trim() + '". Try another word, like cake or donut.' : 'Nothing matches these filters. Try removing one.');
+}
+function resetF(keys) {
+  keys.forEach(k => {
+    if (k === 'price') { F.min = F.max = null; document.getElementById('p-min').value = ''; document.getElementById('p-max').value = ''; }
+    else { F[k] = ''; document.getElementById('f-' + k).value = ''; }
+  });
+  applyFilter();
+}
+if (fbar) {
+  ['occ', 'flavour', 'weight'].forEach(k => document.getElementById('f-' + k).addEventListener('change', e => { F[k] = e.target.value; applyFilter(); }));
+  document.getElementById('p-apply').addEventListener('click', () => {
+    const a = document.getElementById('p-min').value, b = document.getElementById('p-max').value;
+    let lo = a === '' ? null : Math.max(0, +a), hi = b === '' ? null : Math.max(0, +b);
+    if (lo !== null && hi !== null && lo > hi) { const t = lo; lo = hi; hi = t; }
+    F.min = lo; F.max = hi;
+    document.getElementById('p-min').value = lo === null ? '' : lo; document.getElementById('p-max').value = hi === null ? '' : hi;
+    document.getElementById('f-price').open = false;
+    applyFilter();
+  });
+  fbar.addEventListener('click', e => {
+    const ch = e.target.closest('.chip'), clr = e.target.closest('#f-clear'), tg = e.target.closest('.f-toggle');
+    if (ch) resetF([ch.dataset.clear]);
+    else if (clr) resetF(['occ', 'flavour', 'weight', 'price']);
+    else if (tg) tg.setAttribute('aria-expanded', fbar.classList.toggle('open'));
+  });
+  document.addEventListener('click', e => { const d = document.getElementById('f-price'); if (d.open && !d.contains(e.target)) d.open = false; });
+  document.querySelectorAll('.occ-card').forEach(cd => cd.addEventListener('click', () => {
+    const was = F.occ === cd.dataset.occ;
+    cat = 'all'; q.value = ''; wasEmpty = true;
+    F.occ = was ? '' : cd.dataset.occ; document.getElementById('f-occ').value = F.occ;
+    applyFilter();
+    if (!was) menuEl.scrollIntoView({ behavior: 'smooth' });
+  }));
+}
+// keep the sticky filter bar right under the header
+const hdr = document.querySelector('header.top');
+const setHdrH = () => document.documentElement.style.setProperty('--hdr-h', hdr.offsetHeight + 'px');
+setHdrH(); window.addEventListener('resize', setHdrH); window.addEventListener('load', setHdrH);
+// occasion carousel arrows
+const ot = document.getElementById('occ-track');
+if (ot) {
+  const op = document.querySelector('.occ-prev'), on = document.querySelector('.occ-next');
+  const ou = () => { op.disabled = ot.scrollLeft <= 2; on.disabled = ot.scrollLeft + ot.clientWidth >= ot.scrollWidth - 2; };
+  op.addEventListener('click', () => ot.scrollBy({ left: -ot.clientWidth * 0.8, behavior: 'smooth' }));
+  on.addEventListener('click', () => ot.scrollBy({ left: ot.clientWidth * 0.8, behavior: 'smooth' }));
+  ot.addEventListener('scroll', ou, { passive: true }); window.addEventListener('resize', ou); window.addEventListener('load', ou); ou();
 }
 tabs.forEach(t => t.addEventListener('click', () => { cat = t.dataset.cat; q.value = ''; wasEmpty = true; applyFilter(); }));
 if (q) {
@@ -44,6 +132,8 @@ if (q) {
   const fromUrl = new URLSearchParams(location.search).get('q');
   if (menuEl && fromUrl) { q.value = fromUrl; wasEmpty = false; applyFilter(); setTimeout(() => menuEl.scrollIntoView(), 60); }
 }
+
+if (menuEl) applyFilter();
 
 // Gallery lightbox (gallery page)
 const box = document.getElementById('lightbox');
@@ -162,10 +252,11 @@ if (hv) {
   let tt;
   function toast(m) { toastEl.textContent = m; toastEl.hidden = false; clearTimeout(tt); tt = setTimeout(() => toastEl.hidden = true, 2200); }
 
-  function addCart(it, silent) {
+  function addCart(it, silent, qty) {
+    qty = qty || 1;
     const c = cart(), f = c.find(x => x.slug === it.slug);
-    if (f) f.qty += 1; else c.push(Object.assign({}, it, { qty: 1 }));
-    LS.set('bk_cart', c); refresh(); if (!silent) toast(it.name + ' added to cart');
+    if (f) f.qty += qty; else c.push(Object.assign({}, it, { qty: qty }));
+    LS.set('bk_cart', c); refresh(); if (!silent) toast(it.name + (qty > 1 ? ' x' + qty : '') + ' added to cart');
   }
   function toggleWish(it) {
     let w = wish(); const has = w.some(x => x.slug === it.slug);
@@ -227,7 +318,7 @@ if (hv) {
 
   document.addEventListener('click', e => {
     const wb = e.target.closest('.wish'); if (wb) { toggleWish(dataOf(wb.closest('.item'))); return; }
-    const ab = e.target.closest('.add-cart'); if (ab) { addCart(dataOf(ab.closest('.item'))); }
+    const ab = e.target.closest('.add-cart'); if (ab) { const itm = ab.closest('.item'); addCart(dataOf(itm), false, +itm.dataset.addqty || 1); }
   });
   document.getElementById('cart-open').addEventListener('click', () => { document.getElementById('chk-note').hidden = true; dlg.showModal(); });
   dlg.querySelector('.close').addEventListener('click', () => dlg.close());
