@@ -4,7 +4,7 @@ import xml.etree.ElementTree as ET
 from functools import lru_cache
 from urllib.parse import quote
 from urllib.request import Request, urlopen
-from flask import Flask, jsonify, render_template
+from flask import Flask, abort, jsonify, render_template
 
 # Vercel serves everything in /public from its CDN; Flask serves it locally with the same URLs.
 app = Flask(__name__, static_folder="public", static_url_path="")
@@ -164,6 +164,26 @@ for _o in OCCASIONS:
 for _i3 in _by_slug.values():
     _i3["occ"] = " ".join(_i3.get("occ", []))
 
+
+# ---- product pages (/menu/<item>): description text ---------------------------------------------
+# Ingredients are not guessed. Fill them in here and they appear on the product page, e.g.
+# INGREDIENTS = {"default": {"primary": "Flour, Egg, ...", "additional": "Butter, ..."},
+#                "red-velvet-cake": {"primary": "...", "additional": "..."}}
+INGREDIENTS = {}
+ITEMS = {i["slug"]: (g, i) for g in MENU for i in g["items"]}
+
+
+def product_about(group, item):
+    paras = [f"{item['name']} is freshly prepared and homemade by {SHOP['name']}, made with care, attention to detail and a commitment to quality."]
+    if item["desc"]:
+        paras.append("Good to know: " + item["desc"].rstrip(".") + ".")
+    if group.get("note"):
+        paras.append(group["note"])
+    paras.append("From birthdays and anniversaries to special celebrations, we take custom ideas too. Message us on Messenger or WhatsApp to talk about your design.")
+    paras.append("As a takeaway-based bakery, we offer delivery across Dhaka and intercity locations. If you have an allergy or a special dietary need, please tell us before you order.")
+    return paras
+
+
 # YouTube videos shown after the menu. Paste video links (any YouTube link format).
 # Thumbnails and titles are added automatically. To set your own title use:
 # {"url": "https://www.youtube.com/watch?v=VIDEO_ID", "title": "My title",
@@ -279,6 +299,16 @@ def api_videos():
     resp = jsonify(data)
     resp.headers["Cache-Control"] = "public, s-maxage=3600, stale-while-revalidate=86400" if data else "public, s-maxage=60"
     return resp
+
+
+@app.route("/menu/<slug>")
+def product(slug):
+    if slug not in ITEMS:
+        abort(404)
+    group, item = ITEMS[slug]
+    ing = INGREDIENTS.get(slug) or INGREDIENTS.get("default") or {}
+    return render_template("product.html", page="product", group=group, item=item, about=product_about(group, item), ing=ing,
+                           flavours=[f for f in item["flavours"].split("|") if f], is_cake=group["cat"] in ("Pastry Cakes", "Bento Cakes"))
 
 
 @app.route("/wishlist")

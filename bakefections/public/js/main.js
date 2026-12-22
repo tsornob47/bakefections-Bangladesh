@@ -1,23 +1,3 @@
-// Light / dark theme toggle (saved on this device)
-const themeToggle = document.getElementById('theme-toggle');
-const applyTheme = theme => {
-  const dark = theme === 'dark';
-  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  if (themeToggle) {
-    themeToggle.setAttribute('aria-pressed', String(dark));
-    themeToggle.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
-    themeToggle.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
-  }
-};
-let savedTheme = 'light';
-try { savedTheme = localStorage.getItem('bk_theme') === 'dark' ? 'dark' : 'light'; } catch (e) {}
-applyTheme(savedTheme);
-if (themeToggle) themeToggle.addEventListener('click', () => {
-  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-  applyTheme(next);
-  try { localStorage.setItem('bk_theme', next); } catch (e) {}
-});
-
 // Mobile menu
 const burger = document.querySelector('.burger'), nav = document.getElementById('nav');
 burger.addEventListener('click', () => {
@@ -285,13 +265,18 @@ if (hv) {
   const dlg = document.getElementById('cart'), toastEl = document.getElementById('toast');
   const cart = () => LS.get('bk_cart'), wish = () => LS.get('bk_wish');
   const dataOf = el => ({ slug: el.dataset.slug, name: el.dataset.name, price: el.dataset.price, num: +el.dataset.num || 0, unit: el.dataset.unit || '', desc: el.dataset.desc || '' });
+  const kOf = x => x.key || x.slug;
+  const lbOf = x => x.unit === 'per pound' ? (x.lb || 1) : 1;
+  const detail = x => { const p = []; if (x.unit === 'per pound') p.push(lbOf(x) + ' lb'); else if (x.desc) p.push(x.desc); if (x.flavour) p.push(x.flavour); if (x.msg) p.push('Message: ' + x.msg); return p.join(' \u00b7 '); };
   let tt;
   function toast(m) { toastEl.textContent = m; toastEl.hidden = false; clearTimeout(tt); tt = setTimeout(() => toastEl.hidden = true, 2200); }
 
-  function addCart(it, silent, qty) {
-    qty = qty || 1;
-    const c = cart(), f = c.find(x => x.slug === it.slug);
-    if (f) f.qty += qty; else c.push(Object.assign({}, it, { qty: qty }));
+  function addCart(it, silent, o) {
+    o = typeof o === 'number' ? { qty: o } : (o || {});
+    const qty = o.qty || 1, lb = it.unit === 'per pound' ? (o.lb || 1) : 1;
+    const key = [it.slug, lb, o.flavour || '', o.msg || ''].join('|');
+    const c = cart(), f = c.find(x => kOf(x) === key);
+    if (f) f.qty += qty; else c.push(Object.assign({}, it, { qty: qty, lb: lb, flavour: o.flavour || '', msg: o.msg || '', key: key }));
     LS.set('bk_cart', c); refresh(); if (!silent) toast(it.name + (qty > 1 ? ' x' + qty : '') + ' added to cart');
   }
   function toggleWish(it) {
@@ -308,24 +293,24 @@ if (hv) {
     const a = document.createElement('article'); a.className = 'item';
     Object.assign(a.dataset, { slug: it.slug, name: it.name, price: it.price, num: it.num, unit: it.unit, desc: it.desc });
     const slug = String(it.slug).replace(/[^a-z0-9-]/g, '');
-    a.innerHTML = '<div class="pic">' + PH + '<img src="/images/menu/' + slug + '.jpg" alt="' + esc(it.name) + '" loading="lazy" onerror="this.remove()"><button class="wish" type="button" aria-pressed="true" aria-label="Remove ' + esc(it.name) + ' from wishlist">' + HEART + '</button></div>' +
-      '<div class="body"><div class="info"><h4>' + esc(it.name) + '</h4>' + (it.desc ? '<p>' + esc(it.desc) + '</p>' : '') + '</div><span class="price">৳' + esc(it.price) + '</span>' +
+    a.innerHTML = '<div class="pic"><a class="pic-link" href="/menu/' + slug + '" aria-label="View ' + esc(it.name) + '">' + PH + '<img src="/images/menu/' + slug + '.jpg" alt="' + esc(it.name) + '" loading="lazy" onerror="this.remove()"></a><button class="wish" type="button" aria-pressed="true" aria-label="Remove ' + esc(it.name) + ' from wishlist">' + HEART + '</button></div>' +
+      '<div class="body"><div class="info"><h4><a href="/menu/' + slug + '">' + esc(it.name) + '</a></h4>' + (it.desc ? '<p>' + esc(it.desc) + '</p>' : '') + '</div><span class="price">৳' + esc(it.price) + '</span>' +
       '<button class="add-cart" type="button">Add to cart</button><a class="order" href="' + esc(dlg.dataset.messenger) + '" target="_blank" rel="noopener">Order now</a></div>';
     return a;
   }
 
   // ---- cart drawer
   const list = document.getElementById('cart-list');
-  const total = () => cart().reduce((s, x) => s + x.num * x.qty, 0);
+  const total = () => cart().reduce((s, x) => s + x.num * lbOf(x) * x.qty, 0);
   function orderText() {
-    const lines = cart().map((x, i) => (i + 1) + '. ' + x.name + (x.unit ? ' (' + x.unit + ')' : '') + ' x' + x.qty + ' - ৳' + x.price);
+    const lines = cart().map((x, i) => (i + 1) + '. ' + x.name + (detail(x) ? ' (' + detail(x) + ')' : '') + ' x' + x.qty + ' - ৳' + x.price + (x.unit === 'per pound' ? ' per pound' : ''));
     return 'Hello Bakefections BD, I would like to order:\n' + lines.join('\n') + '\nEstimated total: ' + fmt(total()) + ' (please confirm the final price)';
   }
   function renderCart() {
     const c = cart(); list.textContent = '';
     c.forEach(it => {
-      const li = document.createElement('li'); li.dataset.slug = it.slug;
-      li.innerHTML = '<div class="ci"><b>' + esc(it.name) + '</b><small>' + esc(it.unit || it.desc) + '</small><span>৳' + esc(it.price) + '</span></div>' +
+      const li = document.createElement('li'); li.dataset.key = kOf(it);
+      li.innerHTML = '<div class="ci"><b>' + esc(it.name) + '</b><small>' + esc(detail(it)) + '</small><span>৳' + esc(it.price) + '</span></div>' +
         '<div class="qty"><button type="button" data-act="dec" aria-label="Decrease quantity">&minus;</button><span>' + it.qty + '</span><button type="button" data-act="inc" aria-label="Increase quantity">+</button></div>' +
         '<button type="button" class="rm" data-act="rm" aria-label="Remove ' + esc(it.name) + '">&times;</button>';
       list.append(li);
@@ -340,8 +325,8 @@ if (hv) {
     const cc = document.getElementById('cart-count'), n = c.reduce((s, x) => s + x.qty, 0);
     cc.textContent = n; cc.hidden = !n;
     const nw = document.querySelector('#nav-wish .cnt'); if (nw) { nw.textContent = w.length; nw.hidden = !w.length; }
-    document.querySelectorAll('.menu-grid:not(#wish-grid) .item .wish').forEach(btn => {
-      const on = w.some(x => x.slug === btn.closest('.item').dataset.slug);
+    document.querySelectorAll('.menu-grid:not(#wish-grid) .item .wish, #product .wish').forEach(btn => {
+      const on = w.some(x => x.slug === btn.closest('.item, #product').dataset.slug);
       btn.setAttribute('aria-pressed', on);
     });
     if (wg) {
@@ -353,15 +338,15 @@ if (hv) {
   }
 
   document.addEventListener('click', e => {
-    const wb = e.target.closest('.wish'); if (wb) { toggleWish(dataOf(wb.closest('.item'))); return; }
-    const ab = e.target.closest('.add-cart'); if (ab) { const itm = ab.closest('.item'); addCart(dataOf(itm), false, +itm.dataset.addqty || 1); }
+    const wb = e.target.closest('.wish'); if (wb) { toggleWish(dataOf(wb.closest('.item, #product'))); return; }
+    const ab = e.target.closest('.add-cart'); if (ab) { const itm = ab.closest('.item'); addCart(dataOf(itm), false, { lb: +itm.dataset.addqty || 1 }); }
   });
   document.getElementById('cart-open').addEventListener('click', () => { document.getElementById('chk-note').hidden = true; dlg.showModal(); });
   dlg.querySelector('.close').addEventListener('click', () => dlg.close());
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
   list.addEventListener('click', e => {
     const b = e.target.closest('button[data-act]'); if (!b) return;
-    const slug = b.closest('li').dataset.slug; let c = cart(); const it = c.find(x => x.slug === slug); if (!it) return;
+    const key = b.closest('li').dataset.key; let c = cart(); const it = c.find(x => kOf(x) === key); if (!it) return;
     if (b.dataset.act === 'inc') it.qty += 1;
     else if (b.dataset.act === 'dec') it.qty -= 1;
     else it.qty = 0;
@@ -380,6 +365,27 @@ if (hv) {
   });
   const all = document.getElementById('wish-all');
   if (all) all.addEventListener('click', () => { wish().forEach(it => { if (!cart().some(x => x.slug === it.slug)) addCart(it, true); }); toast('Wishlist added to cart'); });
+  // ---- product page: flavor, weight, message on cake, quantity
+  function initProduct() {
+    const prod = document.getElementById('product'); if (!prod) return;
+    const fl = document.getElementById('o-flavour'), wt = document.getElementById('o-weight'), msg = document.getElementById('o-msg');
+    const cnt = document.getElementById('o-count'), qtyEl = document.getElementById('o-qty'), err = document.getElementById('o-err'), priceEl = document.getElementById('p-price');
+    const num = +prod.dataset.num, base = priceEl.innerHTML;
+    let qty = 1;
+    document.getElementById('o-dec').addEventListener('click', () => { qty = Math.max(1, qty - 1); qtyEl.textContent = qty; });
+    document.getElementById('o-inc').addEventListener('click', () => { qty = Math.min(20, qty + 1); qtyEl.textContent = qty; });
+    if (wt) wt.addEventListener('change', () => { err.textContent = ''; priceEl.innerHTML = wt.value ? fmt(num * +wt.value) + '<small>' + wt.value + ' lb' + (prod.dataset.price.indexOf('/') > -1 ? ' (starting price)' : '') + '</small>' : base; });
+    if (fl) fl.addEventListener('change', () => { err.textContent = ''; });
+    if (msg) msg.addEventListener('input', () => { cnt.textContent = msg.value.length + '/30'; });
+    document.getElementById('o-add').addEventListener('click', () => {
+      if (fl && fl.tagName === 'SELECT' && !fl.value) { err.textContent = 'Please choose a flavor.'; fl.focus(); return; }
+      if (wt && !wt.value) { err.textContent = 'Please choose a weight.'; wt.focus(); return; }
+      err.textContent = '';
+      addCart(dataOf(prod), false, { qty: qty, lb: wt ? +wt.value : 1, flavour: fl ? fl.value : '', msg: msg ? msg.value.trim() : '' });
+    });
+  }
+  window.__initProduct = initProduct; window.__refreshBK = refresh;
+  initProduct();
   window.addEventListener('storage', refresh);
   refresh();
 })();

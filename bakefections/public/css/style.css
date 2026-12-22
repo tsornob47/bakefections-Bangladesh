@@ -355,35 +355,47 @@ html{scroll-padding-top:142px}
 @media(max-width:1023px){nav{top:calc(100% + 8px);border:0;border-radius:18px;box-shadow:0 12px 28px rgba(43,26,18,.18)}}
 @media(min-width:1024px){.top{margin:16px 24px 0;border-radius:22px}html{scroll-padding-top:100px}}
 
+/* menu cards: picture and name open the product page */
+.pic-link{position:absolute;inset:0;display:grid;place-items:center;color:inherit}
+.item h4 a{color:inherit;text-decoration:none}
+.item h4 a:hover{color:var(--or-d)}
 
-/* ===== accessible light / dark theme ===== */
-:root[data-theme="dark"]{color-scheme:dark;--w:#1D1B1A;--ink:#F7EEE8;--mute:#C1B2A8;--or-l:#38271F}
-:root[data-theme="dark"] body{background:#151312;color:var(--ink)}
-:root[data-theme="dark"] .top,:root[data-theme="dark"] nav,:root[data-theme="dark"] .fbar,:root[data-theme="dark"] .drawer,:root[data-theme="dark"] #cart-foot,:root[data-theme="dark"] .dd-panel{background:#211E1C;color:var(--ink);border-color:#493126}
-:root[data-theme="dark"] .top{box-shadow:0 8px 28px rgba(0,0,0,.35)}
-:root[data-theme="dark"] nav a,:root[data-theme="dark"] .item,:root[data-theme="dark"] .soc,:root[data-theme="dark"] .tab,:root[data-theme="dark"] .occ-card,:root[data-theme="dark"] .qty button{background:#24201E;color:var(--ink);border-color:#493126}
-:root[data-theme="dark"] .item{border-left-color:var(--or)}
-:root[data-theme="dark"] .tint,:root[data-theme="dark"] .occ-sec{background:#211B18;color:var(--ink)}
-:root[data-theme="dark"] .occ-nav button{background:#30241E;color:var(--ink)}
-:root[data-theme="dark"] .hero h1,:root[data-theme="dark"] .sec h2,:root[data-theme="dark"] .occ-sec h2{color:#FF9A55}
-:root[data-theme="dark"] .search input,:root[data-theme="dark"] .dd-panel input{background:#171514;color:var(--ink);border-color:#65402D}
-:root[data-theme="dark"] .f-pill{background:#38271F;color:#FFD1B2}
-:root[data-theme="dark"] .f-pill.on{background:var(--or);color:#fff}
-:root[data-theme="dark"] .f-pill option{background:#211E1C;color:var(--ink)}
-:root[data-theme="dark"] .chip{background:#38271F;color:#F7EEE8}
-:root[data-theme="dark"] .drawer-in header h2,:root[data-theme="dark"] .info h3{color:#FF9A55}
-:root[data-theme="dark"] #cart-list li{border-color:#493126}
-:root[data-theme="dark"] .close{background:#38271F;color:var(--ink)}
-:root[data-theme="dark"] .map{filter:brightness(.8) saturate(.8)}
-:root[data-theme="dark"] .hero p,:root[data-theme="dark"] .item p,:root[data-theme="dark"] .soc small{color:var(--mute)}
-:root[data-theme="dark"] .tab{border-color:#75452D}
-:root[data-theme="dark"] .tab.on{background:var(--or);color:#fff}
-:root[data-theme="dark"] .fbar{box-shadow:0 6px 22px rgba(0,0,0,.35)}
-.theme-toggle{width:38px;height:38px;flex:none;display:grid;place-items:center;padding:8px;margin-left:4px;border:1px solid rgba(194,81,12,.22);border-radius:50%;background:rgba(242,106,27,.07);color:var(--or-d);cursor:pointer;transition:background .18s,border-color .18s,transform .18s}
-.theme-toggle:hover{background:var(--or-l);border-color:var(--or);transform:rotate(-8deg)}
-.theme-toggle:focus-visible{outline:3px solid var(--or);outline-offset:3px}
-.theme-icon{width:19px;height:19px;display:block}.theme-icon-sun{display:none}
-:root[data-theme="dark"] .theme-toggle{background:#38271F;color:#FFD1B2;border-color:#65402D}
-:root[data-theme="dark"] .theme-icon-moon{display:none}
-:root[data-theme="dark"] .theme-icon-sun{display:block}
-@media(max-width:1023px){.theme-toggle{margin-left:5px}}
+/* ===== product page ===== */
+.prod{max-width:1200px}
+.back{display:inline-block;margin-bottom:16px;color:var(--or-d);font-weight:700;text-decoration:none}
+.prod-grid{display:grid;gap:20px}
+.p-card{background:var(--w);border:1px solid var(--or-l);border-radius:16px;padding:18px;box-shadow:0 4px 18px rgba(43,26,18,.06)}
+.p-photo{border-radius:12px;overflow:hidden}
+.p-cat{color:var(--mute);margin-bottom:4px}
+.p-info h1{font:800 clamp(1.7rem,4vw,2.3rem)/1.15 var(--sans);margin-bottom:10px;color:var(--ink)}
+.p-price{font:800 1.7rem var(--sans);color:var(--or-d);margin-bottom:8px}
+.p-price small{font:600 .9rem var(--sans);color:var(--mute);margin-left:8px}
+.p-note{color:var(--mute);margin-bottom:6px}
+.p-row{display:grid;grid-template-columns:1fr;gap:6px;margin:14px 0;align-items:center}
+.p-row label{font-weight:700;font-size:.92rem}
+.p-row label small{font-weight:700;font-size:.72rem}
+.p-row select,.p-msg input{width:100%;max-width:100%;font:inherit;padding:12px 14px;border:1px solid #D8CFC8;border-radius:10px;background:var(--w);color:var(--ink)}
+.p-row select:focus,.p-msg input:focus{outline:2px solid var(--or);outline-offset:1px}
+.p-fixed{display:inline-block;padding:12px 0;font-weight:600}
+.p-msg{display:flex;align-items:center;gap:10px}
+.p-msg span{color:var(--mute);font-size:.85rem;white-space:nowrap}
+.p-err{color:#C62828;font-weight:700;min-height:1.4em;margin:6px 0 0}
+.p-buy{display:flex;gap:12px;margin-top:10px;flex-wrap:wrap}
+.stepper{display:flex;align-items:center;border:1px solid #D8CFC8;border-radius:10px;overflow:hidden}
+.stepper button{width:42px;height:48px;border:0;background:var(--w);color:var(--or-d);font-size:1.3rem;cursor:pointer}
+.stepper span{min-width:40px;text-align:center;font-weight:700}
+.p-buy .btn{flex:1;min-width:160px;text-align:center}
+.p-buy2{display:flex;gap:12px;margin-top:12px;align-items:center}
+.p-buy2 .btn{flex:1;text-align:center}
+.p-wish{width:48px;height:48px;border-radius:50%;border:2px solid var(--or-l);background:var(--w);color:#E0245E;display:grid;place-items:center;cursor:pointer;padding:0}
+.p-wish svg{width:24px;height:24px}
+.p-wish[aria-pressed="true"] svg path{fill:#E0245E}
+.prod-desc{margin-top:36px;border-top:1px solid var(--or-l);padding-top:26px}
+.prod-desc h2{font:800 1.4rem var(--sans);color:var(--ink);margin-bottom:6px}
+.prod-desc p{margin-bottom:12px;max-width:80ch}
+.prod-desc .d-sub{font:400 1.2rem var(--serif);color:var(--mute);margin:20px 0 6px}
+@media(min-width:900px){
+  .prod-grid{grid-template-columns:minmax(300px,.85fr) 1.15fr;align-items:start}
+  .p-row{grid-template-columns:120px 1fr;gap:16px}
+  .p-row select{max-width:280px}
+}

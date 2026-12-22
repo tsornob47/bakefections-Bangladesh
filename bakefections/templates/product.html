@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}{{ item.name }} | {{ shop.name }}{% endblock %}
+{% block content %}
+  <section class="sec prod">
+    <a class="back" href="/#menu">&larr; Back to menu</a>
+    <div class="prod-grid" id="product" data-slug="{{ item.slug }}" data-name="{{ item.name }}" data-price="{{ item.price }}" data-num="{{ item.num }}" data-unit="{{ item.unit }}" data-desc="{{ item.desc }}" data-minlb="{{ item.min_lb }}">
+      <div class="p-card">
+        <div class="p-photo pic"><svg class="ph" viewBox="0 0 48 48" aria-hidden="true"><path d="M10 26h28v12a3 3 0 0 1-3 3H13a3 3 0 0 1-3-3z" fill="currentColor"/><path d="M10 26c0-3 2-5 5-5h18c3 0 5 2 5 5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M24 21v-6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M24 7c2 2.5 2 4.5 0 6-2-1.5-2-3.5 0-6z" fill="currentColor"/></svg><img src="/images/menu/{{ item.slug }}.jpg" alt="{{ item.name }}" onerror="this.remove()"></div>
+      </div>
+      <div class="p-card p-info">
+        <p class="p-cat">{{ group.cat }}</p>
+        <h1>{{ item.name }}</h1>
+        <p class="p-price" id="p-price">৳{{ item.price }}{% if item.unit %}<small>{{ item.unit }}</small>{% endif %}</p>
+        {% if item.desc %}<p class="p-note">{{ item.desc }}</p>{% endif %}
+        {% if flavours %}
+        <div class="p-row"><label for="o-flavour">Flavor</label>
+          {% if flavours|length > 1 %}<select id="o-flavour"><option value="">Choose a Flavor</option>{% for f in flavours %}<option value="{{ f }}">{{ f }}</option>{% endfor %}</select>
+          {% else %}<span class="p-fixed">{{ flavours[0] }}</span><input type="hidden" id="o-flavour" value="{{ flavours[0] }}">{% endif %}
+        </div>
+        {% endif %}
+        {% if item.unit == 'per pound' %}
+        <div class="p-row"><label for="o-weight">Weight</label><select id="o-weight"><option value="">Choose an Option</option>{% for w in range(item.min_lb, 6) %}<option value="{{ w }}">{{ w }} pound{{ 's' if w > 1 }}</option>{% endfor %}</select></div>
+        {% endif %}
+        {% if is_cake %}
+        <div class="p-row"><label for="o-msg">Message On Cake <small>(Max 30)</small></label><div class="p-msg"><input id="o-msg" type="text" maxlength="30" placeholder="Message here.." autocomplete="off"><span id="o-count">0/30</span></div></div>
+        {% endif %}
+        <p class="p-err" id="o-err" role="alert"></p>
+        <div class="p-buy">
+          <div class="stepper"><button type="button" id="o-dec" aria-label="Decrease quantity">&minus;</button><span id="o-qty">1</span><button type="button" id="o-inc" aria-label="Increase quantity">+</button></div>
+          <button class="btn" type="button" id="o-add">Add to Cart</button>
+        </div>
+        <div class="p-buy2">
+          <a class="btn ghost" href="{{ shop.messenger }}" target="_blank" rel="noopener">Order now</a>
+          <button class="wish p-wish" type="button" aria-pressed="false" aria-label="Add {{ item.name }} to wishlist"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-4.35-9.5-8.6C.9 9.6 2.2 5.5 5.9 5.5c2.1 0 3.4 1.2 4.1 2.3.5.8 1.5.8 2 0 .7-1.1 2-2.3 4.1-2.3 3.7 0 5 4.1 3.4 6.9C19 16.65 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+        </div>
+      </div>
+    </div>
+    <div class="prod-desc">
+      <h2>Description</h2>
+      <p class="d-sub">About the Product:</p>
+      {% for p in about %}<p>{{ p }}</p>{% endfor %}
+      {% if ing.primary %}<p class="d-sub">Primary Ingredients:</p><p>{{ ing.primary }}</p>{% endif %}
+      {% if ing.additional %}<p class="d-sub">Additional Ingredients:</p><p>{{ ing.additional }}</p>{% endif %}
+    </div>
+  </section>
+{% endblock %}

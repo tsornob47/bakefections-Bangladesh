@@ -17,10 +17,6 @@
   <div class="hdr-right">
     <button class="cart-btn" id="cart-open" type="button" aria-label="Open cart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.4l2.2 10.2a1.6 1.6 0 0 0 1.6 1.3h8.1a1.6 1.6 0 0 0 1.6-1.2L20.5 8H6.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="19.3" r="1.5" fill="currentColor"/><circle cx="17" cy="19.3" r="1.5" fill="currentColor"/></svg><span class="cart-count" id="cart-count" hidden>0</span></button>
     <button class="burger" aria-label="Open menu" aria-expanded="false" aria-controls="nav"><span></span><span></span><span></span></button>
-    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">
-      <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.6 8.6 0 1 0 20.2 15.1Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-    </button>
   </div>
   <nav id="nav">
     <a href="/#menu">Menu</a><a href="/wishlist" id="nav-wish"{% if page == 'wishlist' %} class="on" aria-current="page"{% endif %}>Wishlist <span class="cnt" hidden></span></a><a href="/gallery"{% if page == 'gallery' %} class="on" aria-current="page"{% endif %}>Gallery</a><a href="/#videos">Videos</a><a href="/our-story"{% if page == 'story' %} class="on" aria-current="page"{% endif %}>Our Story</a><a href="/#social">Social</a><a href="/#visit">Find us</a>
