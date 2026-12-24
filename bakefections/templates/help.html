@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Ordering, pickup &amp; delivery help | {{ shop.name }}{% endblock %}
+{% block content %}
+  <section class="sec help">
+    <div>
+    <h1>Ordering, pickup &amp; delivery help</h1>
+    <p class="help-nav"><a href="#choosing">Choosing a cake</a><a href="#delivery">Pickup and delivery</a><a href="#changes">Changes and refunds</a><a href="#terms">Ordering terms and accessibility</a></p>
+    <h2 id="choosing">Choosing a cake</h2>
+    <details><summary>How do I place an order?</summary><p>Add cakes to your cart and send it to us on WhatsApp or Messenger. You can also message us directly on <a href="https://wa.me/{{ shop.whatsapp_number }}" target="_blank" rel="noopener">WhatsApp</a> or <a href="{{ shop.messenger }}" target="_blank" rel="noopener">Messenger</a>. Tell us the date you need it and whether you want pickup or delivery.</p></details>
+    <details><summary>Can I order my own design?</summary><p>Yes. Send us a photo or sketch in chat, with the flavour, weight and date. We’ll reply with what’s possible and the price.</p></details>
+    <details><summary>When will I know the final price?</summary><p>Cake prices depend on weight, design and customisation. The total in your cart is an estimate, and we confirm the final price in chat.</p></details>
+    <details><summary>Can I add writing, candles or a card?</summary><p>Ask when you order. We’ll tell you what we can add and whether it costs extra.</p></details>
+    <details><summary>How can I check ingredients or allergens?</summary><p>Message or call us on <a href="tel:{{ shop.phone }}">{{ shop.phone }}</a> before ordering, and tell us which ingredient you need to avoid. Please also ask about the risk of cross-contact.</p></details>
+    <h2 id="delivery">Pickup and delivery</h2>
+    <details><summary>Can I collect my order?</summary><p>Message us to arrange a pickup place and time. Please wait for our confirmation before you travel.</p></details>
+    <details><summary>Do you deliver to my address?</summary><p>Send us your area and date. We’ll confirm whether we can deliver, the fee and the timing.</p></details>
+    <details><summary>Can I send a cake as a gift?</summary><p>Ask us in chat. Share the recipient’s address, phone number and preferred time, and tell us if it’s a surprise.</p></details>
+    <h2 id="changes">Changes and refunds</h2>
+    <details><summary>Is my order confirmed?</summary><p>Sending your cart or a message is a request. Your order is confirmed once we reply agreeing the cake, price and date.</p></details>
+    <details><summary>Can I change or cancel my order?</summary><p>Message us as soon as possible. We’ll tell you what can still be changed and whether any charge or refund applies.</p></details>
+    <details><summary>What if something is wrong with my cake?</summary><p>Contact us straight away with your order details and a photo of the cake.</p></details>
+    <h2 id="terms">Ordering terms and accessibility</h2>
+    <details><summary>What should I check before ordering?</summary><p>Ask us about advance payment, cancellation and refund terms before you confirm, especially for a custom design.</p></details>
+    <details><summary>Need help using this website?</summary><p>Call <a href="tel:{{ shop.phone }}">{{ shop.phone }}</a> or message us, and tell us which page is giving you trouble.</p></details>
+    <p><a class="btn" href="/contact">Contact us</a></p>
+    </div>
+  </section>
+{% endblock %}

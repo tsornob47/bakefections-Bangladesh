@@ -86,26 +86,6 @@
     </div>
   </section>
 
-  <section id="videos" class="sec tint">
-    <h2>Watch our videos</h2>
-    <div class="vid-wrap" id="vid-wrap"{% if not videos %} hidden{% endif %}>
-      <div class="vid-track" id="vid-track">
-        {% for v in videos %}
-        <a class="vid" href="{{ v.url }}" target="_blank" rel="noopener">
-          <span class="thumb"><img src="{{ v.thumb }}" alt="" loading="lazy"><span class="play" aria-hidden="true"><svg viewBox="0 0 68 48"><rect width="68" height="48" rx="12" fill="#F00"/><path d="M27 14l18 10-18 10z" fill="#fff"/></svg></span>{% if v.duration %}<span class="dur">{{ v.duration }}</span>{% endif %}</span>
-          <span class="vtitle">{{ v.title }}</span>
-          {% if v.date %}<span class="vmeta">{{ v.date }}</span>{% endif %}
-          {% if v.stats %}<span class="vmeta">{{ v.stats }}</span>{% endif %}
-        </a>
-        {% endfor %}
-      </div>
-      <button class="vnav prev" type="button" aria-label="Previous videos" hidden>&#8249;</button>
-      <button class="vnav next" type="button" aria-label="Next videos" hidden>&#8250;</button>
-    </div>
-    <p class="note" id="vid-note"{% if videos %} hidden{% endif %}>Watch how our cakes are made on our YouTube channel.</p>
-    <p class="vid-more"><a class="btn" href="{{ shop.youtube }}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4" fill="#fff"/><path d="M10 9l5 3-5 3z" fill="#F26A1B"/></svg>See all videos on YouTube</a></p>
-  </section>
-
   <section id="reviews" class="sec">
     <h2>Customer reviews</h2>
     <div class="rev-wrap">
@@ -148,16 +128,4 @@
     </div>
   </section>
 
-  <section id="visit" class="sec">
-    <h2>Find us</h2>
-    <div class="visit">
-      <div class="info">
-        <h3>Address</h3><p>{{ shop.address }}</p>
-        <h3>Opening hours</h3><p>{{ shop.hours }}</p>
-        <h3>Phone</h3><p><a href="tel:{{ shop.phone }}">{{ shop.phone }}</a></p>
-        <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination={{ shop.address|urlencode }}">Get directions</a>
-      </div>
-      <iframe class="map" title="Map to {{ shop.name }}" src="{{ map_src }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
-    </div>
-  </section>
 {% endblock %}

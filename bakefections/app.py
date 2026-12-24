@@ -276,9 +276,8 @@ REVIEWS = []
 
 @app.route("/")
 def home():
-    map_src = f"https://www.google.com/maps?q={quote(SHOP['address'])}&output=embed"
     wa_link = f"https://wa.me/{SHOP['whatsapp_number']}?text={quote('Hi Bakefections BD, I would like to order a cake.')}"
-    return render_template("index.html", page="home", shop=SHOP, occasions=OCCASIONS, flavours=FLAVOURS, menu=MENU, gallery=GALLERY, reviews=REVIEWS, videos=build_videos(), banners=BANNERS, map_src=map_src, wa_link=wa_link)
+    return render_template("index.html", page="home", shop=SHOP, occasions=OCCASIONS, flavours=FLAVOURS, menu=MENU, gallery=GALLERY, reviews=REVIEWS, banners=BANNERS, wa_link=wa_link)
 
 
 @app.context_processor
@@ -288,7 +287,18 @@ def _inject_shop():
 
 @app.route("/gallery")
 def gallery():
-    return render_template("gallery.html", page="gallery", gallery=GALLERY)
+    return render_template("gallery.html", page="gallery", gallery=GALLERY, videos=build_videos())
+
+
+@app.route("/contact")
+def contact():
+    map_src = f"https://www.google.com/maps?q={quote(SHOP['address'])}&output=embed"
+    return render_template("contact.html", page="contact", map_src=map_src)
+
+
+@app.route("/help")
+def help_page():
+    return render_template("help.html", page="help")
 
 
 @app.route("/api/videos")

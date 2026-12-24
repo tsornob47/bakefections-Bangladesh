@@ -1,8 +1,8 @@
 {% extends "base.html" %}
-{% block title %}Cake Gallery | {{ shop.name }}{% endblock %}
+{% block title %}Gallery | {{ shop.name }}{% endblock %}
 {% block content %}
   <section id="gallery" class="sec">
-    <h1>Cake Gallery</h1>
+    <h1>Gallery</h1>
     <div class="gal-grid">
       {% for g in gallery %}
       <button class="tile" data-title="{{ g.title }}" aria-label="View {{ g.title }}">
@@ -12,6 +12,26 @@
       {% endfor %}
     </div>
   </section>
+  <section id="videos" class="sec tint">
+    <h2>Watch our videos</h2>
+    <div class="vid-wrap" id="vid-wrap"{% if not videos %} hidden{% endif %}>
+      <div class="vid-track" id="vid-track">
+        {% for v in videos %}
+        <a class="vid" href="{{ v.url }}" target="_blank" rel="noopener">
+          <span class="thumb"><img src="{{ v.thumb }}" alt="" loading="lazy"><span class="play" aria-hidden="true"><svg viewBox="0 0 68 48"><rect width="68" height="48" rx="12" fill="#F00"/><path d="M27 14l18 10-18 10z" fill="#fff"/></svg></span>{% if v.duration %}<span class="dur">{{ v.duration }}</span>{% endif %}</span>
+          <span class="vtitle">{{ v.title }}</span>
+          {% if v.date %}<span class="vmeta">{{ v.date }}</span>{% endif %}
+          {% if v.stats %}<span class="vmeta">{{ v.stats }}</span>{% endif %}
+        </a>
+        {% endfor %}
+      </div>
+      <button class="vnav prev" type="button" aria-label="Previous videos" hidden>&#8249;</button>
+      <button class="vnav next" type="button" aria-label="Next videos" hidden>&#8250;</button>
+    </div>
+    <p class="note" id="vid-note"{% if videos %} hidden{% endif %}>Watch how our cakes are made on our YouTube channel.</p>
+    <p class="vid-more"><a class="btn" href="{{ shop.youtube }}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4" fill="#fff"/><path d="M10 9l5 3-5 3z" fill="#F26A1B"/></svg>See all videos on YouTube</a></p>
+  </section>
+
   <dialog id="lightbox"><button class="close" aria-label="Close">&times;</button><img alt=""><p></p></dialog>
 
   {% endblock %}

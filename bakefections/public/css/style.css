@@ -399,3 +399,13 @@ html{scroll-padding-top:142px}
   .p-row{grid-template-columns:120px 1fr;gap:16px}
   .p-row select{max-width:280px}
 }
+
+/* Contact and help pages */
+.info .btn{margin-right:8px}
+.help>div{max-width:760px}
+.help h2{font-size:1.4rem;margin:36px 0 8px;scroll-margin-top:110px}
+.help-nav{display:flex;flex-wrap:wrap;gap:8px 20px}
+.help details{border-bottom:1px solid var(--or-l);padding:14px 0}
+.help summary{font-weight:700;cursor:pointer}
+.help details p{margin-top:8px}
+.help .btn{margin-top:28px;color:var(--w)}

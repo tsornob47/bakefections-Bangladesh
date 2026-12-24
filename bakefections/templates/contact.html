@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Contact | {{ shop.name }}{% endblock %}
+{% block content %}
+  <section id="contact" class="sec">
+    <h1>Contact</h1>
+    <div class="visit">
+      <div class="info">
+        <h3>Address</h3><p>{{ shop.address }}</p>
+        <h3>Opening hours</h3><p>{{ shop.hours }}</p>
+        <h3>Phone</h3><p><a href="tel:{{ shop.phone }}">{{ shop.phone }}</a></p>
+        <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination={{ shop.address|urlencode }}">Get directions</a>
+        <a class="btn ghost" href="/help">Ordering, pickup &amp; delivery help</a>
+      </div>
+      <iframe class="map" title="Map to {{ shop.name }}" src="{{ map_src }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+    </div>
+  </section>
+{% endblock %}

@@ -19,7 +19,7 @@
     <button class="burger" aria-label="Open menu" aria-expanded="false" aria-controls="nav"><span></span><span></span><span></span></button>
   </div>
   <nav id="nav">
-    <a href="/#menu">Menu</a><a href="/wishlist" id="nav-wish"{% if page == 'wishlist' %} class="on" aria-current="page"{% endif %}>Wishlist <span class="cnt" hidden></span></a><a href="/gallery"{% if page == 'gallery' %} class="on" aria-current="page"{% endif %}>Gallery</a><a href="/#videos">Videos</a><a href="/our-story"{% if page == 'story' %} class="on" aria-current="page"{% endif %}>Our Story</a><a href="/#social">Social</a><a href="/#visit">Find us</a>
+    <a href="/#menu">Menu</a><a href="/wishlist" id="nav-wish"{% if page == 'wishlist' %} class="on" aria-current="page"{% endif %}>Wishlist <span class="cnt" hidden></span></a><a href="/gallery"{% if page == 'gallery' %} class="on" aria-current="page"{% endif %}>Gallery</a><a href="/our-story"{% if page == 'story' %} class="on" aria-current="page"{% endif %}>Our Story</a><a href="/#social">Social</a><a href="/contact"{% if page in ('contact', 'help') %} class="on"{% endif %}>Contact</a>
   </nav>
   <form class="search" id="search-form" role="search" action="/" method="get">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M16 16l5 5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
