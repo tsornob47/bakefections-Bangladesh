@@ -421,8 +421,11 @@ html{scroll-padding-top:142px}
 .os h1 em{color:var(--or-d)}
 .os-text p{margin:0 0 18px;max-width:34em}
 .os-btn{display:inline-flex;gap:14px;margin-top:10px;padding:13px 20px;border-radius:14px;background:var(--or-d);color:#fff;font-weight:700;text-decoration:none}
-.os-frame{justify-self:center;width:min(100%,420px);margin:0;padding:14px 14px 10px;background:#fff;border-radius:6px;box-shadow:0 18px 40px rgba(43,26,18,.18);transform:rotate(3deg)}
+.os-frames{position:relative;width:100%;max-width:540px;aspect-ratio:530/580;justify-self:center;container-type:inline-size}
+.os-arch{position:absolute;top:0;right:0;width:76%;height:86%;object-fit:cover;border-radius:38cqw 38cqw 16px 16px;background:#eadfd3}
+.os-frame{position:absolute;left:1%;top:48%;width:38%;margin:0;padding:2cqw 2cqw 1cqw;background:#fff;border-radius:5px;box-shadow:0 10px 26px rgba(43,26,18,.2);transform:rotate(-7deg)}
+.os-frame+.os-frame{left:40%;top:52%;transform:rotate(5deg)}
 .os-frame img{display:block;width:100%;height:auto}
-.os-frame figcaption{text-align:center;font-style:italic;font-size:1.65rem;padding-top:8px;line-height:1.25}
+.os-frame figcaption{text-align:center;font-style:italic;font-size:3.3cqw;line-height:1.2;padding:1.4cqw 0}
 .os .promise{max-width:1240px;margin:56px auto 0}
 @media(min-width:860px){.os-grid{grid-template-columns:1.1fr .9fr}}
