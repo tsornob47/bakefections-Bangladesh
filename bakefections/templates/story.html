@@ -1,16 +1,23 @@
 {% extends "base.html" %}
 {% block title %}Our Story | {{ shop.name }}{% endblock %}
 {% block content %}
-  <section id="story" class="sec tint">
-    <h1>Our Story</h1>
-    <div class="about">
-      <div class="about-text">
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
+  <section id="story" class="os">
+    <div class="os-grid">
+      <div class="os-text">
+        <h1>Our <em>Story</em></h1>
         <p>Established in 2020, Bakefections bd started with a simple passion: bringing homemade goodness and happiness to every celebration.</p>
         <p>We are a home-based bakery specializing in freshly prepared, homemade cakes, delicious baked treats, and essential cake accessories. Every creation is made with care, attention to detail, and a commitment to quality, ensuring that every bite feels special.</p>
         <p>From birthdays and anniversaries to special celebrations and everyday cravings, we believe every occasion deserves something sweet.</p>
         <p>As a takeaway-based bakery, we make it convenient for you to enjoy our products with delivery services available throughout Dhaka and beyond.</p>
+        <a class="os-btn" href="/#menu">Shop Cakes <span aria-hidden="true">&rarr;</span></a>
       </div>
-      <aside class="promise">
+      <figure class="os-frame">
+        <img src="/images/sabrina.jpg" alt="Khadizatun Nur-E Sabrina" width="720" height="900">
+        <figcaption>Khadizatun Nur-E Sabrina</figcaption>
+      </figure>
+    </div>
+    <aside class="promise">
         <h3>Our Promise</h3>
         <ul>
           <li>Freshly made, homemade products.</li>
@@ -20,7 +27,5 @@
           <li>Convenient delivery across Dhaka and intercity locations.</li>
         </ul>
       </aside>
-    </div>
   </section>
-
-  {% endblock %}
+{% endblock %}

@@ -412,3 +412,17 @@ html{scroll-padding-top:142px}
 .qa{padding:14px 0;border-top:1px solid var(--or-l)}
 .qa h3{font:700 1.05rem var(--sans);margin-bottom:4px;color:var(--ink)}
 .qa p{max-width:70ch}
+
+/* Our Story page */
+.os{background:#FAF8F4;padding:48px 6% 64px}
+.os-grid{display:grid;gap:44px;max-width:1240px;margin:0 auto;align-items:center}
+.os h1,.os figcaption{font-family:"EB Garamond",Georgia,serif;font-weight:500}
+.os h1{font-size:clamp(3.4rem,9vw,6.4rem);line-height:1;letter-spacing:-.02em;margin:0 0 28px}
+.os h1 em{color:var(--or-d)}
+.os-text p{margin:0 0 18px;max-width:34em}
+.os-btn{display:inline-flex;gap:14px;margin-top:10px;padding:13px 20px;border-radius:14px;background:var(--or-d);color:#fff;font-weight:700;text-decoration:none}
+.os-frame{justify-self:center;width:min(100%,420px);margin:0;padding:14px 14px 10px;background:#fff;border-radius:6px;box-shadow:0 18px 40px rgba(43,26,18,.18);transform:rotate(3deg)}
+.os-frame img{display:block;width:100%;height:auto}
+.os-frame figcaption{text-align:center;font-style:italic;font-size:1.65rem;padding-top:8px;line-height:1.25}
+.os .promise{max-width:1240px;margin:56px auto 0}
+@media(min-width:860px){.os-grid{grid-template-columns:1.1fr .9fr}}
